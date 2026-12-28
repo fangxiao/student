@@ -1,0 +1,42 @@
+services:
+  student-api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - path: .deploy.env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+asyncpg://agentplatform:agentplatform@agentplatform-pg-1:5432/student_db
+      PLATFORM_BASE_URL: http://agentplatform-api-1:8000
+      CORS_ORIGINS: '["https://student.ailearning.top","http://localhost:3100"]'
+      DEFAULT_DAILY_AI_LIMIT: ${DEFAULT_DAILY_AI_LIMIT:-30}
+      AUTH_CACHE_TTL_SECONDS: ${AUTH_CACHE_TTL_SECONDS:-600}
+      DB_MIGRATE_ON_STARTUP: "true"
+      DB_SEED_ON_STARTUP: "true"
+    ports:
+      - "127.0.0.1:8100:8100"
+    networks:
+      - default
+      - agentplatform_default
+
+  student-web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+      args:
+        STUDENT_API_BASE_URL: http://student-api:8100
+    restart: unless-stopped
+    environment:
+      STUDENT_API_BASE_URL: http://student-api:8100
+    ports:
+      - "127.0.0.1:3100:3100"
+    depends_on:
+      - student-api
+    networks:
+      - default
+
+networks:
+  agentplatform_default:
+    external: true

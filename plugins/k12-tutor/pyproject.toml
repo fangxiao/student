@@ -1,0 +1,8 @@
+[project]
+name = "k12-tutor"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "agentplatform",
+    "pyyaml>=6.0",
+]

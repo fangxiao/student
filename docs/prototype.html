@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>学生学习工作台 · MVP 高保真交互原型</title>
+<style>
+  :root {
+    --bg: #F6F8FB;
+    --surface: #FFFFFF;
+    --surface-soft: #F1F5F9;
+    --border: #E2E8F0;
+    --text: #0F172A;
+    --text-sub: #475569;
+    --text-muted: #94A3B8;
+    --primary: #3B5BDB;
+    --primary-hover: #364FC7;
+    --primary-soft: #EDF2FF;
+    --success: #16A34A;
+    --success-soft: #DCFCE7;
+    --warn: #D97706;
+    --warn-soft: #FEF3C7;
+    --danger: #DC2626;
+    --danger-soft: #FEE2E2;
+    --radius: 14px;
+    --radius-sm: 10px;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: #1E293B;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* 顶部原型控制条 */
+  .proto-bar {
+    width: 100%;
+    background: #0F172A;
+    color: #E2E8F0;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid #334155;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    font-size: 13px;
+  }
+  .proto-title { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  .proto-badge {
+    background: #3B5BDB;
+    color: #fff;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .device-switch { display: flex; gap: 6px; background: #1E293B; padding: 4px; border-radius: 10px; }
+  .device-btn {
+    border: none;
+    background: transparent;
+    color: #94A3B8;
+    padding: 6px 12px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    transition: all .15s;
+  }
+  .device-btn.active { background: #3B5BDB; color: #fff; }
+  .proto-hint { color: #94A3B8; font-size: 12px; }
+
+  /* 设备外框 */
+  .stage {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    padding: 20px 16px 36px;
+  }
+  .device-frame {
+    background: var(--bg);
+    border-radius: 20px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: width .25s ease, height .25s ease;
+    border: 6px solid #0F172A;
+  }
+  .device-frame.mode-pc { width: min(1240px, 100%); min-height: 780px; border-radius: 14px; border-width: 2px; }
+  .device-frame.mode-ipad { width: min(1024px, 100%); height: 760px; border-radius: 24px; border-width: 10px; }
+  .device-frame.mode-mobile { width: 390px; height: 780px; border-radius: 36px; border-width: 10px; }
+
+  /* 应用外壳 */
+  .app-shell {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    height: 100%;
+    position: relative;
+  }
+  .mode-mobile .app-shell { flex-direction: column; }
+
+  /* 侧边栏（PC/iPad） */
+  .sidebar {
+    width: 220px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 18px 14px;
+    flex-shrink: 0;
+  }
+  .mode-ipad .sidebar { width: 196px; }
+  .mode-mobile .sidebar { display: none; }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 8px 18px;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--text);
+  }
+  .brand-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #3B5BDB, #5C7CFA);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 17px;
+  }
+  .nav-list { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    color: var(--text-sub);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    transition: all .15s;
+    position: relative;
+  }
+  .nav-item:hover { background: var(--surface-soft); color: var(--text); }
+  .nav-item.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+  .nav-badge {
+    margin-left: auto;
+    background: var(--danger);
+    color: #fff;
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 999px;
+  }
+
+  .profile-card {
+    margin-top: auto;
+    padding: 12px;
+    background: var(--surface-soft);
+    border-radius: 12px;
+    font-size: 12px;
+  }
+  .profile-name { font-weight: 600; font-size: 13px; margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .profile-meta { color: var(--text-sub); margin-bottom: 8px; }
+  .quota-bar { height: 5px; background: #CBD5E1; border-radius: 99px; overflow: hidden; margin-top: 4px; }
+  .quota-fill { height: 100%; background: var(--primary); width: 27%; transition: width .2s; }
+
+  /* 手机底部导航 */
+  .mobile-nav {
+    display: none;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 6px 4px 10px;
+    justify-content: space-around;
+    flex-shrink: 0;
+  }
+  .mode-mobile .mobile-nav { display: flex; }
+  .m-nav-item {
+    border: none;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    color: var(--text-sub);
+    cursor: pointer;
+    padding: 4px 8px;
+  }
+  .m-nav-item.active { color: var(--primary); font-weight: 600; }
+
+  /* 主内容区 */
+  .main-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .mode-mobile .topbar { padding: 10px 14px; }
+  .topbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .page-title { font-size: 17px; font-weight: 700; }
+  .select-pill {
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 9px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all .15s;
+    min-height: 38px;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-soft { background: var(--primary-soft); color: var(--primary); }
+  .btn-soft:hover { background: #DBE4FF; }
+  .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+  .btn-outline:hover { background: var(--surface-soft); }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-sm { padding: 6px 11px; font-size: 12px; min-height: 32px; border-radius: 8px; }
+
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 22px 28px;
+  }
+  .mode-mobile .content { padding: 14px; }
+
+  /* 通用卡片与栅格 */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .mode-mobile .card { padding: 14px; }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    gap: 8px;
+  }
+  .card-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 7px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .mode-mobile .grid-2, .mode-mobile .grid-3 { grid-template-columns: 1fr; }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .tag-blue { background: var(--primary-soft); color: var(--primary); }
+  .tag-green { background: var(--success-soft); color: var(--success); }
+  .tag-warn { background: var(--warn-soft); color: var(--warn); }
+  .tag-red { background: var(--danger-soft); color: var(--danger); }
+  .tag-gray { background: var(--surface-soft); color: var(--text-sub); }
+
+  /* 页面切换 */
+  .view { display: none; flex-direction: column; gap: 16px; }
+  .view.active { display: flex; }
+
+  /* 今日工作台 Hero */
+  .hero-banner {
+    background: linear-gradient(135deg, #3B5BDB 0%, #4C6EF5 60%, #748FFC 100%);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .hero-banner h2 { font-size: 19px; margin-bottom: 6px; }
+  .hero-banner p { font-size: 13px; opacity: .9; }
+  .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn-white { background: #fff; color: var(--primary); }
+  .btn-white:hover { background: #F8FAFC; }
+  .btn-glass { background: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.35); }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .stat-label { font-size: 12px; color: var(--text-sub); }
+  .stat-val { font-size: 24px; font-weight: 800; color: var(--text); }
+  .stat-sub { font-size: 11px; color: var(--success); }
+
+  .list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: #FCFDFE;
+    transition: border-color .15s;
+  }
+  .list-item:hover { border-color: #93C5FD; }
+  .list-col { display: flex; flex-direction: column; gap: 8px; }
+  .task-check {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--primary);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .task-done { text-decoration: line-through; color: var(--text-muted); }
+
+  /* 拍题裁剪页 */
+  .paper-canvas {
+    position: relative;
+    background: #FFFDF7;
+    border: 1px solid #E5E0D5;
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .crop-box {
+    border: 2px dashed #94A3B8;
+    border-radius: 10px;
+    padding: 12px 14px;
+    cursor: pointer;
+    background: rgba(255,255,255,.85);
+    transition: all .15s;
+    position: relative;
+  }
+  .crop-box:hover { border-color: var(--primary); background: #F8FAFF; }
+  .crop-box.selected {
+    border: 2px solid var(--primary);
+    background: #EDF2FF;
+    box-shadow: 0 0 0 3px rgba(59, 91, 219, 0.14);
+  }
+  .crop-label {
+    position: absolute;
+    top: -10px;
+    right: 12px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 99px;
+    display: none;
+  }
+  .crop-box.selected .crop-label { display: inline-block; }
+
+  /* 讲题流 */
+  .tutor-msg {
+    background: var(--surface-soft);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 13.5px;
+    line-height: 1.7;
+    border-left: 3px solid var(--primary);
+  }
+  .tutor-msg.user {
+    background: var(--primary-soft);
+    border-left: none;
+    border-right: 3px solid var(--primary);
+    margin-left: 24px;
+  }
+  .math-formula {
+    font-family: "Times New Roman", Georgia, serif;
+    font-style: italic;
+    background: #F1F5F9;
+    padding: 1px 6px;
+    border-radius: 5px;
+    color: #1E293B;
+  }
+  .diagram-box {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    margin: 10px 0;
+    text-align: center;
+  }
+  .diagram-caption { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+  /* 错题本筛选条 */
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .chip {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--text-sub);
+  }
+  .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  /* 练习室 */
+  .option-btn {
+    width: 100%;
+    text-align: left;
+    padding: 13px 15px;
+    border: 1.5px solid var(--border);
+    border-radius: 11px;
+    background: var(--surface);
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all .15s;
+  }
+  .option-btn:hover { border-color: var(--primary); background: #F8FAFF; }
+  .option-btn.correct { border-color: var(--success); background: var(--success-soft); color: #14532D; }
+  .option-btn.wrong { border-color: var(--danger); background: var(--danger-soft); color: #7F1D1D; }
+
+  .step-grade {
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.65;
+    margin-top: 10px;
+  }
+  .step-ok { background: #F0FDF4; border: 1px solid #BBF7D0; }
+  .step-err { background: #FEF2F2; border: 1px solid #FECACA; }
+
+  /* 进度条 */
+  .progress-track { height: 8px; background: #E2E8F0; border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--primary); border-radius: 99px; transition: width .25s; }
+
+  /* 弹窗/抽屉 & Toast */
+  .modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: var(--surface);
+    border-radius: 16px;
+    max-width: 560px;
+    width: 100%;
+    max-height: 85%;
+    overflow-y: auto;
+    padding: 20px;
+    box-shadow: var(--shadow-lg);
+  }
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #0F172A;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all .25s;
+    z-index: 200;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  textarea.draft-input {
+    width: 100%;
+    min-height: 92px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    font-family: inherit;
+    font-size: 13.5px;
+    resize: vertical;
+  }
+  textarea.draft-input:focus { outline: none; border-color: var(--primary); }
+</style>
+</head>
+<body>
+
+  <!-- 原型设备切换条 -->
+  <div class="proto-bar">
+    <div class="proto-title">
+      <span>学生学习工作台 · 交互原型</span>
+      <span class="proto-badge">MVP v1.0 可点击演示</span>
+    </div>
+    <div class="device-switch">
+      <button class="device-btn active" onclick="setDevice('ipad', this)">iPad / 学习机横屏</button>
+      <button class="device-btn" onclick="setDevice('mobile', this)">手机竖屏</button>
+      <button class="device-btn" onclick="setDevice('pc', this)">PC 宽屏</button>
+    </div>
+    <div class="proto-hint">提示：所有按钮、框选、讲题、错题筛选、判题均可真实点击体验</div>
+  </div>
+
+  <!-- 设备展示区 -->
+  <div class="stage">
+    <div id="deviceFrame" class="device-frame mode-ipad">
+      <div class="app-shell">
+
+        <!-- 侧边导航 (PC/iPad) -->
+        <aside class="sidebar">
+          <div class="brand">
+            <div class="brand-icon">学</div>
+            <div>
+              <div>知行学伴</div>
+              <div style="font-size:11px;color:var(--text-muted);font-weight:400;">自主学习工作台</div>
+            </div>
+          </div>
+
+          <nav class="nav-list">
+            <button class="nav-item active" data-view="today" onclick="switchView('today')">
+              <span>🏠</span><span>今日工作台</span>
+            </button>
+            <button class="nav-item" data-view="snap" onclick="switchView('snap')">
+              <span>📷</span><span>拍题与讲题</span>
+            </button>
+            <button class="nav-item" data-view="mistakes" onclick="switchView('mistakes')">
+              <span>📒</span><span>错题本</span>
+              <span class="nav-badge" id="mistakeBadge">3</span>
+            </button>
+            <button class="nav-item" data-view="practice" onclick="switchView('practice')">
+              <span>🎯</span><span>刻意练习室</span>
+            </button>
+            <button class="nav-item" data-view="plans" onclick="switchView('plans')">
+              <span>🧭</span><span>计划与知识库</span>
+            </button>
+          </nav>
+
+          <div class="profile-card">
+            <div class="profile-name">
+              <span>小明 · 初二</span>
+              <span style="color:var(--primary);font-size:11px;">人教版</span>
+            </div>
+            <div class="profile-meta">今日 AI 额度：<span id="quotaText">8 / 30</span></div>
+            <div class="quota-bar"><div class="quota-fill" id="quotaFill"></div></div>
+          </div>
+        </aside>
+
+        <!-- 主区域 -->
+        <div class="main-wrap">
+          <header class="topbar">
+            <div class="topbar-left">
+              <div class="page-title" id="topPageTitle">今日工作台</div>
+              <select class="select-pill" id="subjectSelector" onchange="onSubjectChange(this.value)">
+                <option value="all">全学科</option>
+                <option value="数学">数学</option>
+                <option value="物理">物理</option>
+                <option value="英语">英语</option>
+                <option value="语文">语文</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button class="btn btn-primary btn-sm" onclick="switchView('snap')">📷 拍题 / 传卷子</button>
+            </div>
+          </header>
+
+          <main class="content">
+
+            <!-- ==================== 1. 今日工作台 ==================== -->
+            <section id="view-today" class="view active">
+              <div class="hero-banner">
+                <div>
+                  <h2>下午好，小明 👋 今天有 2 道到期错题等你攻克</h2>
+                  <p>先花 10 分钟过完变式复习关，再推进「全等三角形」第 3 天计划。</p>
+                </div>
+                <div class="hero-actions">
+                  <button class="btn btn-white" onclick="switchView('snap')">📷 拍照录题 / 讲卷子</button>
+                  <button class="btn btn-glass" onclick="startPractice('review')">🎯 开始今日复习 (2)</button>
+                </div>
+              </div>
+
+              <div class="grid-3">
+                <div class="stat-card">
+                  <span class="stat-label">连续专注学习</span>
+                  <span class="stat-val">6 天</span>
+                  <span class="stat-sub">比上周多攻克 4 个薄弱点</span>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-label">本周错题攻克率</span>
+                  <span class="stat-val">75%</span>
+                  <span class="stat-sub">已过变式关 9 / 12 题</span>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-label">今日任务完成</span>
+                  <span class="stat-val" id="todayTaskStat">1 / 3</span>
+                  <div class="progress-track" style="margin-top:6px;">
+                    <div class="progress-fill" id="todayTaskBar" style="width:33%;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <!-- 今日到期复习 -->
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-title">⏰ 今日到期复习（艾宾浩斯队列）</div>
+                    <button class="btn btn-soft btn-sm" onclick="startPractice('review')">一键复习</button>
+                  </div>
+                  <div class="list-col">
+                    <div class="list-item">
+                      <div>
+                        <div style="font-size:13.5px;font-weight:600;margin-bottom:4px;">二次函数配方法求最值（符号易错）</div>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                          <span class="tag tag-blue">数学</span>
+                          <span class="tag tag-warn">第 2 轮 · 2天间隔</span>
+                          <span class="tag tag-red">计算粗心</span>
+                        </div>
+                      </div>
+                      <button class="btn btn-outline btn-sm" onclick="startPractice('variant')">练变式</button>
+                    </div>
+                    <div class="list-item">
+                      <div>
+                        <div style="font-size:13.5px;font-weight:600;margin-bottom:4px;">欧姆定律动态电路分析（滑动变阻器）</div>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                          <span class="tag tag-blue">物理</span>
+                          <span class="tag tag-warn">第 1 轮 · 次日复查</span>
+                          <span class="tag tag-red">概念不清</span>
+                        </div>
+                      </div>
+                      <button class="btn btn-outline btn-sm" onclick="startPractice('variant')">练变式</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 今日学习计划 -->
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-title">🗓️ 今日知识点计划</div>
+                    <button class="btn btn-outline btn-sm" onclick="switchView('plans')">查看全部</button>
+                  </div>
+                  <div class="list-col" id="todayPlanList">
+                    <label class="list-item" style="cursor:pointer;">
+                      <div style="display:flex;align-items:center;gap:10px;">
+                        <input type="checkbox" class="task-check" checked onchange="toggleTask(this)" />
+                        <div>
+                          <div class="task-done" style="font-size:13.5px;font-weight:600;">回顾 SAS / ASA 全等判定条件</div>
+                          <div style="font-size:11px;color:var(--text-muted);">数学 · 概念回顾 · 5 分钟</div>
+                        </div>
+                      </div>
+                      <span class="tag tag-green">已完成</span>
+                    </label>
+                    <label class="list-item" style="cursor:pointer;">
+                      <div style="display:flex;align-items:center;gap:10px;">
+                        <input type="checkbox" class="task-check" onchange="toggleTask(this)" />
+                        <div>
+                          <div style="font-size:13.5px;font-weight:600;">完成 2 道辅助线构造变式练习</div>
+                          <div style="font-size:11px;color:var(--text-muted);">数学 · 刻意练习 · 12 分钟</div>
+                        </div>
+                      </div>
+                      <button class="btn btn-soft btn-sm" onclick="event.preventDefault();startPractice('variant')">去练习</button>
+                    </label>
+                    <label class="list-item" style="cursor:pointer;">
+                      <div style="display:flex;align-items:center;gap:10px;">
+                        <input type="checkbox" class="task-check" onchange="toggleTask(this)" />
+                        <div>
+                          <div style="font-size:13.5px;font-weight:600;">整理本周「英语定语从句」错因避坑卡</div>
+                          <div style="font-size:11px;color:var(--text-muted);">英语 · 知识沉淀 · 8 分钟</div>
+                        </div>
+                      </div>
+                      <button class="btn btn-outline btn-sm" onclick="event.preventDefault();switchView('plans')">去整理</button>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- ==================== 2. 拍题与启发式讲题 ==================== -->
+            <section id="view-snap" class="view">
+              <div class="grid-2" style="align-items:start;">
+                <!-- 左侧：试卷拍照与框选 -->
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-title">📷 第一步：拍照 / 框选单题</div>
+                    <span class="tag tag-green">前端自动压缩 ~280KB</span>
+                  </div>
+                  <p style="font-size:12.5px;color:var(--text-sub);margin-bottom:12px;">
+                    点击下方试卷中的任意一道题框选裁剪，避免整页串题：
+                  </p>
+
+                  <div class="paper-canvas">
+                    <div style="font-size:11px;color:#94A3B8;text-align:center;border-bottom:1px dashed #E2E8F0;padding-bottom:6px;">
+                      模拟拍摄的试卷照片（点击题目切换框选区域）
+                    </div>
+                    <div class="crop-box selected" id="crop-1" onclick="selectCrop(1)">
+                      <span class="crop-label">已框选 · 题 1</span>
+                      <div style="font-size:13px;font-weight:600;margin-bottom:4px;">【数学 · 几何】第 14 题</div>
+                      <div style="font-size:12.5px;color:var(--text-sub);line-height:1.6;">
+                        如图，在 △ABC 中，AB = AC，点 D 在 BC 上，且 AD = BD，∠C = 36°，求 ∠DAC 的度数。
+                      </div>
+                    </div>
+                    <div class="crop-box" id="crop-2" onclick="selectCrop(2)">
+                      <span class="crop-label">已框选 · 题 2</span>
+                      <div style="font-size:13px;font-weight:600;margin-bottom:4px;">【物理 · 电学】第 18 题</div>
+                      <div style="font-size:12.5px;color:var(--text-sub);line-height:1.6;">
+                        电源电压恒为 6V，定值电阻 R₁ = 10Ω 与滑动变阻器 R₂ 串联，滑片向右移动时，电流表示数和 R₂ 两端电压如何变化？
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
+                    <button class="btn btn-primary" style="flex:1;" onclick="startTutorExplain()">✨ 开始启发式讲题</button>
+                    <button class="btn btn-outline" onclick="showToast('已模拟调用摄像头/相册重新拍图')">重新拍图</button>
+                  </div>
+                </div>
+
+                <!-- 右侧：启发式讲题流 -->
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-title">🧠 第二步：启发式分步讲解</div>
+                    <span class="tag tag-blue">防抄答案模式</span>
+                  </div>
+
+                  <div id="tutorStream" class="list-col" style="gap:12px;">
+                    <div class="tutor-msg">
+                      <div style="font-weight:700;margin-bottom:6px;">🔍 先拆解已知条件（不急着看答案）</div>
+                      <div>我们从题干中提取出 3 个关键信息：</div>
+                      <ul style="margin:6px 0 8px 18px;">
+                        <li><span class="math-formula">AB = AC</span> ⇒ △ABC 是等腰三角形，两底角相等</li>
+                        <li><span class="math-formula">∠C = 36°</span> ⇒ 先想一想 <span class="math-formula">∠B</span> 和顶角 <span class="math-formula">∠BAC</span> 分别是多少？</li>
+                        <li><span class="math-formula">AD = BD</span> ⇒ △ABD 也是一个等腰三角形</li>
+                      </ul>
+
+                      <!-- 精确 SVG 图解（模拟 tool:html_render 产出） -->
+                      <div class="diagram-box">
+                        <svg width="240" height="145" viewBox="0 0 240 145">
+                          <polygon points="120,18 35,125 205,125" fill="#EDF2FF" stroke="#3B5BDB" stroke-width="2"/>
+                          <line x1="120" y1="18" x2="100" y2="125" stroke="#D97706" stroke-width="2" stroke-dasharray="5,3"/>
+                          <circle cx="120" cy="18" r="3" fill="#0F172A"/>
+                          <circle cx="35" cy="125" r="3" fill="#0F172A"/>
+                          <circle cx="205" cy="125" r="3" fill="#0F172A"/>
+                          <circle cx="100" cy="125" r="3" fill="#D97706"/>
+                          <text x="116" y="13" font-size="12" font-weight="bold">A</text>
+                          <text x="22" y="132" font-size="12" font-weight="bold">B</text>
+                          <text x="210" y="132" font-size="12" font-weight="bold">C</text>
+                          <text x="95" y="140" font-size="12" font-weight="bold" fill="#D97706">D</text>
+                          <text x="174" y="119" font-size="11" fill="#3B5BDB">36°</text>
+                          <text x="48" y="119" font-size="11" fill="#3B5BDB">36°</text>
+                        </svg>
+                        <div class="diagram-caption">由 tool:html_render 自动生成精确几何图解（点击可放大）</div>
+                      </div>
+
+                      <div style="font-weight:600;color:var(--primary);">
+                        👉 试着算一下第一步：∠B = ____°，所以 ∠BAD = ____°？
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 引导交互按钮 -->
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+                    <button class="btn btn-soft btn-sm" onclick="appendHint()">💡 再提示一步</button>
+                    <button class="btn btn-outline btn-sm" onclick="appendFullSolution()">📖 看完整解析</button>
+                    <button class="btn btn-primary btn-sm" onclick="saveCurrentMistake()">📒 一键存入错题本</button>
+                    <button class="btn btn-success btn-sm" onclick="startPractice('variant')">🔁 直接举一反三</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- ==================== 3. 错题本 ==================== -->
+            <section id="view-mistakes" class="view">
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">📒 我的错题本（按新课标知识点自动归类）</div>
+                  <button class="btn btn-primary btn-sm" onclick="switchView('snap')">+ 拍新错题</button>
+                </div>
+
+                <div class="filter-bar" style="margin-bottom:14px;">
+                  <button class="chip active" onclick="filterMistakes('all', this)">全部</button>
+                  <button class="chip" onclick="filterMistakes('数学', this)">数学</button>
+                  <button class="chip" onclick="filterMistakes('物理', this)">物理</button>
+                  <button class="chip" onclick="filterMistakes('英语', this)">英语</button>
+                  <span style="width:1px;height:18px;background:var(--border);margin:0 4px;"></span>
+                  <button class="chip" onclick="filterMistakes('due', this)">⏰ 今日到期</button>
+                </div>
+
+                <div class="list-col" id="mistakeList"></div>
+              </div>
+            </section>
+
+            <!-- ==================== 4. 刻意练习室 ==================== -->
+            <section id="view-practice" class="view">
+              <div class="card" style="padding:14px 18px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <span class="tag tag-blue" id="practiceModeTag">举一反三 · 刻意练习</span>
+                    <span style="font-size:13px;font-weight:600;" id="practiceCounter">第 1 / 2 题</span>
+                    <span class="tag tag-green">✓ 已通过数学验算校验</span>
+                  </div>
+                  <div style="display:flex;gap:6px;">
+                    <button class="chip active" onclick="showToast('已切换难度：同型换数')">同型换数</button>
+                    <button class="chip" onclick="showToast('已切换难度：换情境变壳')">换情境</button>
+                    <button class="chip" onclick="showToast('已切换难度：进阶拔高')">进阶拔高</button>
+                  </div>
+                </div>
+                <div class="progress-track" style="margin-top:10px;">
+                  <div class="progress-fill" id="practiceBar" style="width:50%;"></div>
+                </div>
+              </div>
+
+              <!-- 第 1 题：客观题（本地秒判） -->
+              <div id="practiceQ1" class="grid-2" style="align-items:start;">
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-title">题 1 · 选择题（客观题本地秒判）</div>
+                    <span class="tag tag-blue">数学 · 等腰三角形</span>
+                  </div>
+                  <p style="font-size:14.5px;line-height:1.75;margin-bottom:12px;">
+                    【变式题】在等腰 △ABC 中，<span class="math-formula">AB = AC</span>，点 D 在 BC 上且 <span class="math-formula">AD = BD</span>。若 <span class="math-formula">∠C = 32°</span>，则 <span class="math-formula">∠DAC</span> 等于多少度？
+                  </p>
+                  <div style="font-size:12px;color:var(--text-muted);background:var(--surface-soft);padding:10px;border-radius:8px;">
+                    💡 关联错题避坑卡：先由等腰求顶角 ∠BAC = 180° - 2∠C，再减去 ∠BAD (= ∠B)。
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-title">请选择答案</div>
+                    <span style="font-size:12px;color:var(--text-muted);">0 延迟判题</span>
+                  </div>
+                  <div class="list-col" id="q1Options">
+                    <button class="option-btn" onclick="gradeQ1(this, false)"><strong>A.</strong> 64°</button>
+                    <button class="option-btn" onclick="gradeQ1(this, true)"><strong>B.</strong> 84°</button>
+                    <button class="option-btn" onclick="gradeQ1(this, false)"><strong>C.</strong> 116°</button>
+                    <button class="option-btn" onclick="gradeQ1(this, false)"><strong>D.</strong> 74°</button>
+                  </div>
+                  <div id="q1Feedback" style="display:none;margin-top:12px;"></div>
+                </div>
+              </div>
+
+              <!-- 第 2 题：主观题（支持打字或拍照传草稿 → AI 按步批改） -->
+              <div id="practiceQ2" class="grid-2" style="display:none;align-items:start;">
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-title">题 2 · 解答题（AI 按步骤批改）</div>
+                    <span class="tag tag-blue">数学 · 二次函数配方法</span>
+                  </div>
+                  <p style="font-size:14.5px;line-height:1.75;margin-bottom:12px;">
+                    【变式题】用配方法求二次函数 <span class="math-formula">y = -x² + 4x - 1</span> 的最大值，并写出对称轴。
+                  </p>
+                  <div style="font-size:12px;color:var(--warn);background:var(--warn-soft);padding:10px;border-radius:8px;">
+                    ⚠️ 你的个人库历史提醒：提负号时括号内各项容易忘记变号！
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-title">你的解答过程</div>
+                    <button class="btn btn-soft btn-sm" onclick="fillMockDraft()">📷 模拟拍照传手写草稿</button>
+                  </div>
+                  <textarea id="q2Draft" class="draft-input" placeholder="可输入关键步骤，或点击右上角模拟拍照上传纸面草稿..."></textarea>
+                  <div style="display:flex;gap:8px;margin-top:10px;">
+                    <button class="btn btn-primary" style="flex:1;" onclick="gradeQ2()">提交 AI 按步批改</button>
+                  </div>
+                  <div id="q2Feedback" style="display:none;"></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- ==================== 5. 学习计划与知识库 ==================== -->
+            <section id="view-plans" class="view">
+              <div class="grid-2" style="align-items:start;">
+                <!-- 知识点学习计划 -->
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-title">🧭 知识点学习计划</div>
+                    <button class="btn btn-primary btn-sm" onclick="generateNewPlan()">✨ 按薄弱点生成 7 天计划</button>
+                  </div>
+
+                  <div style="margin-bottom:14px;">
+                    <div style="font-size:12.5px;font-weight:600;margin-bottom:8px;">近期薄弱知识点诊断（对齐新课标树）</div>
+                    <div class="list-col" style="gap:8px;">
+                      <div>
+                        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;">
+                          <span>数学 · 二次函数配方法与最值</span><span style="color:var(--danger);font-weight:600;">掌握度 42%</span>
+                        </div>
+                        <div class="progress-track"><div class="progress-fill" style="width:42%;background:var(--danger);"></div></div>
+                      </div>
+                      <div>
+                        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;">
+                          <span>物理 · 欧姆定律动态电路</span><span style="color:var(--warn);font-weight:600;">掌握度 58%</span>
+                        </div>
+                        <div class="progress-track"><div class="progress-fill" style="width:58%;background:var(--warn);"></div></div>
+                      </div>
+                      <div>
+                        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;">
+                          <span>数学 · 等腰三角形与辅助线</span><span style="color:var(--success);font-weight:600;">掌握度 82%</span>
+                        </div>
+                        <div class="progress-track"><div class="progress-fill" style="width:82%;background:var(--success);"></div></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div id="planDaysContainer" class="list-col">
+                    <div class="list-item">
+                      <div>
+                        <div style="font-size:13px;font-weight:600;">Day 1 · 概念与符号拆解（15 分钟）</div>
+                        <div style="font-size:12px;color:var(--text-sub);">提负号配方法口诀 + 3 道基础填空</div>
+                      </div>
+                      <span class="tag tag-green">已完成</span>
+                    </div>
+                    <div class="list-item">
+                      <div>
+                        <div style="font-size:13px;font-weight:600;">Day 2 · 同型变式刻意练习（20 分钟）</div>
+                        <div style="font-size:12px;color:var(--text-sub);">完成 2 道二次函数最值解答题并拍照批改</div>
+                      </div>
+                      <button class="btn btn-soft btn-sm" onclick="startPractice('variant')">立即开始</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 个人知识库沉淀 -->
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-title">📚 个人知识库（自动沉淀）</div>
+                    <button class="btn btn-outline btn-sm" onclick="showToast('已支持上传课堂笔记/讲义 PDF 并自动切片入库')">+ 上传讲义 PDF</button>
+                  </div>
+                  <p style="font-size:12px;color:var(--text-sub);margin-bottom:12px;">
+                    底层复用 <code>agentplatform</code> 个人 KB：错题避坑卡自动同步，讲题与出计划时自动检索。
+                  </p>
+                  <div class="list-col" id="kbList">
+                    <div class="list-item">
+                      <div>
+                        <div style="font-size:13px;font-weight:600;">📌 避坑卡：二次函数配方法提负号变号规则</div>
+                        <div style="font-size:11.5px;color:var(--text-muted);">自动提炼自错题 · 已在讲题中被召回 2 次</div>
+                      </div>
+                      <span class="tag tag-blue">数学</span>
+                    </div>
+                    <div class="list-item">
+                      <div>
+                        <div style="font-size:13px;font-weight:600;">📌 避坑卡：串联动态电路“大电阻分大电压”口诀</div>
+                        <div style="font-size:11.5px;color:var(--text-muted);">自动提炼自错题 · 已同步个人库</div>
+                      </div>
+                      <span class="tag tag-blue">物理</span>
+                    </div>
+                    <div class="list-item">
+                      <div>
+                        <div style="font-size:13px;font-weight:600;">📄 期中复习讲义_初二数学上册.pdf</div>
+                        <div style="font-size:11.5px;color:var(--text-muted);">用户上传 · 24 个知识切片就绪</div>
+                      </div>
+                      <span class="tag tag-gray">讲义</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+          </main>
+        </div>
+
+        <!-- 手机端底部导航 -->
+        <nav class="mobile-nav">
+          <button class="m-nav-item active" data-view="today" onclick="switchView('today')"><span>🏠</span><span>今日</span></button>
+          <button class="m-nav-item" data-view="snap" onclick="switchView('snap')"><span>📷</span><span>拍题</span></button>
+          <button class="m-nav-item" data-view="mistakes" onclick="switchView('mistakes')"><span>📒</span><span>错题</span></button>
+          <button class="m-nav-item" data-view="practice" onclick="switchView('practice')"><span>🎯</span><span>练习</span></button>
+          <button class="m-nav-item" data-view="plans" onclick="switchView('plans')"><span>🧭</span><span>计划</span></button>
+        </nav>
+
+        <!-- 通用弹窗（错题详情 / 练习结算） -->
+        <div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+          <div class="modal-card" id="modalContent"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+<script>
+  // ===== 演示数据 =====
+  const mistakesData = [
+    {
+      id: 1,
+      subject: '数学',
+      knowledge: '二次函数 · 配方法求最值',
+      stem: '求二次函数 y = -2x² + 8x - 3 的最大值。',
+      errorType: '计算粗心',
+      stage: 2,
+      due: true,
+      nextReview: '今日到期',
+      tip: '提取二次项系数 -2 时，一次项 +8x 必须变成 -4x，括号外补加时别漏乘 -2。',
+      analysis: 'y = -2(x² - 4x) - 3 = -2(x - 2)² + 5，故当 x = 2 时取得最大值 5。'
+    },
+    {
+      id: 2,
+      subject: '物理',
+      knowledge: '欧姆定律 · 动态电路分析',
+      stem: '串联电路中滑动变阻器阻值增大时，电压表测滑变两端电压示数如何变化？',
+      errorType: '概念不清',
+      stage: 1,
+      due: true,
+      nextReview: '今日到期',
+      tip: '串联分压口诀：电阻越大分压越多；总电阻增大 → 电流变小 → 定值电阻电压变小 → 滑变电压变大。',
+      analysis: 'I = U / (R₁ + R₂)，R₂ 增大导致 I 减小，U₁ = I·R₁ 减小，故 U₂ = U - U₁ 增大。'
+    },
+    {
+      id: 3,
+      subject: '英语',
+      knowledge: '定语从句 · that 与 which 辨析',
+      stem: 'This is the best movie ____ I have ever seen.',
+      errorType: '审题漏条件',
+      stage: 3,
+      due: false,
+      nextReview: '4 天后复习',
+      tip: '先行词被形容词最高级（the best）修饰时，关系代词只能用 that，不能用 which。',
+      analysis: '句中先行词 movie 前有最高级 the best，固定使用 that 引导定语从句。'
+    }
+  ];
+
+  let quotaUsed = 8;
+  const quotaLimit = 30;
+  let selectedCrop = 1;
+  let currentFilter = 'all';
+
+  const pageTitles = {
+    today: '今日工作台',
+    snap: '拍题与启发式讲题',
+    mistakes: '我的错题本',
+    practice: '刻意练习室',
+    plans: '学习计划与知识库'
+  };
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  function consumeQuota() {
+    if (quotaUsed < quotaLimit) quotaUsed++;
+    document.getElementById('quotaText').textContent = `${quotaUsed} / ${quotaLimit}`;
+    document.getElementById('quotaFill').style.width = `${Math.round((quotaUsed / quotaLimit) * 100)}%`;
+  }
+
+  function setDevice(mode, btn) {
+    const frame = document.getElementById('deviceFrame');
+    frame.className = `device-frame mode-${mode}`;
+    document.querySelectorAll('.device-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function switchView(viewId) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(`view-${viewId}`).classList.add('active');
+    document.querySelectorAll('.nav-item, .m-nav-item').forEach(b => {
+      b.classList.toggle('active', b.dataset.view === viewId);
+    });
+    document.getElementById('topPageTitle').textContent = pageTitles[viewId];
+    if (viewId === 'mistakes') renderMistakes();
+  }
+
+  function onSubjectChange(val) {
+    showToast(val === 'all' ? '已切换：全学科视图' : `已切换当前学科：${val}`);
+  }
+
+  function toggleTask(cb) {
+    const titleEl = cb.parentElement.querySelector('div > div');
+    titleEl.classList.toggle('task-done', cb.checked);
+    const checks = document.querySelectorAll('#todayPlanList .task-check');
+    const done = [...checks].filter(c => c.checked).length;
+    document.getElementById('todayTaskStat').textContent = `${done} / ${checks.length}`;
+    document.getElementById('todayTaskBar').style.width = `${Math.round((done / checks.length) * 100)}%`;
+    if (cb.checked) showToast('任务已完成，学习进度已更新！');
+  }
+
+  // ===== 拍题与讲题交互 =====
+  function selectCrop(n) {
+    selectedCrop = n;
+    document.getElementById('crop-1').classList.toggle('selected', n === 1);
+    document.getElementById('crop-2').classList.toggle('selected', n === 2);
+  }
+
+  function startTutorExplain() {
+    consumeQuota();
+    const stream = document.getElementById('tutorStream');
+    if (selectedCrop === 2) {
+      stream.innerHTML = `
+        <div class="tutor-msg">
+          <div style="font-weight:700;margin-bottom:6px;">🔍 先拆解物理动态电路（启发式引导）</div>
+          <div>1. 识别连接方式：定值电阻 <span class="math-formula">R₁</span> 与滑动变阻器 <span class="math-formula">R₂</span> 为<strong>串联</strong>。</div>
+          <div>2. 滑片向右移动 ⇒ 接入电路的 <span class="math-formula">R₂</span> 变大 ⇒ 总电阻 <span class="math-formula">R总</span> 变大。</div>
+          <div style="margin-top:8px;font-weight:600;color:var(--primary);">
+            👉 根据欧姆定律 I = U / R总，电源电压 U 不变，电流表示数会怎么变？
+          </div>
+        </div>`;
+    } else {
+      showToast('已开始为第 1 题生成启发式引导与 SVG 图解');
+    }
+  }
+
+  function appendHint() {
+    consumeQuota();
+    const stream = document.getElementById('tutorStream');
+    const div = document.createElement('div');
+    div.className = 'tutor-msg';
+    div.innerHTML = selectedCrop === 1
+      ? `<strong>💡 第二步提示：</strong>由 AB = AC 且 ∠C = 36°，得 ∠B = 36°，顶角 ∠BAC = 180° - 72° = <strong>108°</strong>。又因为 AD = BD，所以 ∠BAD = ∠B = <strong>36°</strong>。现在能一眼看出 ∠DAC 了吗？`
+      : `<strong>💡 第二步提示：</strong>电流 I 变小后，先看定值电阻 R₁ 两端电压 U₁ = I·R₁ 随之变小；再由串联总电压 U = U₁ + U₂ 恒定，反推出 U₂ 的变化！`;
+    stream.appendChild(div);
+  }
+
+  function appendFullSolution() {
+    consumeQuota();
+    const stream = document.getElementById('tutorStream');
+    const div = document.createElement('div');
+    div.className = 'tutor-msg';
+    div.style.borderLeftColor = '#16A34A';
+    div.innerHTML = selectedCrop === 1
+      ? `<strong>📖 完整规范解析：</strong><br/>1. ∵ AB = AC，∠C = 36°，∴ ∠B = ∠C = 36°，∠BAC = 180° - 2×36° = 108°。<br/>2. ∵ AD = BD，∴ ∠BAD = ∠B = 36°。<br/>3. ∴ ∠DAC = ∠BAC - ∠BAD = 108° - 36° = <strong>72°</strong>。`
+      : `<strong>📖 完整规范解析：</strong><br/>滑片右移 → R₂ 增大 → R总 增大 → 电流 I <strong>变小</strong> → U₁ = I·R₁ 变小 → U₂ = U - U₁ <strong>变大</strong>。`;
+    stream.appendChild(div);
+  }
+
+  function saveCurrentMistake() {
+    const exists = mistakesData.some(m => m.id === 100 + selectedCrop);
+    if (!exists) {
+      mistakesData.unshift(selectedCrop === 1 ? {
+        id: 101,
+        subject: '数学',
+        knowledge: '等腰三角形 · 角度计算',
+        stem: '在 △ABC 中，AB = AC，AD = BD，∠C = 36°，求 ∠DAC。',
+        errorType: '思路卡壳',
+        stage: 0,
+        due: true,
+        nextReview: '明天首次复习',
+        tip: '连续出现两个等腰三角形时，先从底角推出顶角，再做角的差。',
+        analysis: '∠BAC = 108°，∠BAD = 36°，故 ∠DAC = 72°。'
+      } : {
+        id: 102,
+        subject: '物理',
+        knowledge: '欧姆定律 · 串联动态电路',
+        stem: 'R₁ 与 R₂ 串联，滑片右移，分析电流表与 R₂ 电压表示数变化。',
+        errorType: '概念不清',
+        stage: 0,
+        due: true,
+        nextReview: '明天首次复习',
+        tip: '动态电路分析切忌直接看 U₂ = I·R₂（两变量同变），应先算定值电阻 U₁ 再用总压相减。',
+        analysis: '电流变小，R₂ 两端电压变大。'
+      });
+      document.getElementById('mistakeBadge').textContent = mistakesData.length;
+      const kb = document.getElementById('kbList');
+      const item = document.createElement('div');
+      item.className = 'list-item';
+      item.innerHTML = `
+        <div>
+          <div style="font-size:13px;font-weight:600;">📌 避坑卡：${selectedCrop === 1 ? '双等腰三角形求角转化套路' : '动态电路避开双变量直接相乘'}</div>
+          <div style="font-size:11.5px;color:var(--success);">刚刚自动同步至个人知识库</div>
+        </div>
+        <span class="tag tag-blue">${selectedCrop === 1 ? '数学' : '物理'}</span>`;
+      kb.prepend(item);
+    }
+    showToast('已存入错题本，并同步避坑卡到个人知识库！');
+  }
+
+  // ===== 错题本 =====
+  function filterMistakes(filter, btn) {
+    currentFilter = filter;
+    document.querySelectorAll('#view-mistakes .chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    renderMistakes();
+  }
+
+  function renderMistakes() {
+    const list = document.getElementById('mistakeList');
+    const filtered = mistakesData.filter(m => {
+      if (currentFilter === 'all') return true;
+      if (currentFilter === 'due') return m.due;
+      return m.subject === currentFilter;
+    });
+    list.innerHTML = filtered.map(m => `
+      <div class="list-item" style="align-items:flex-start;">
+        <div style="flex:1;cursor:pointer;" onclick="openMistakeDetail(${m.id})">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+            <span class="tag tag-blue">${m.subject}</span>
+            <span class="tag tag-gray">${m.knowledge}</span>
+            <span class="tag tag-red">${m.errorType}</span>
+            <span class="tag ${m.due ? 'tag-warn' : 'tag-green'}">${m.nextReview}</span>
+          </div>
+          <div style="font-size:13.5px;font-weight:600;margin-bottom:4px;">${m.stem}</div>
+          <div style="font-size:12px;color:var(--text-sub);">💡 避坑卡：${m.tip}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <button class="btn btn-primary btn-sm" onclick="startPractice('variant')">举一反三</button>
+          <button class="btn btn-outline btn-sm" onclick="openMistakeDetail(${m.id})">详情</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function openMistakeDetail(id) {
+    const m = mistakesData.find(x => x.id === id);
+    if (!m) return;
+    document.getElementById('modalContent').innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="font-size:16px;">错题详情 · ${m.subject}</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal()">关闭</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+        <span class="tag tag-blue">${m.knowledge}</span>
+        <span class="tag tag-red">${m.errorType}</span>
+        <span class="tag tag-warn">艾宾浩斯第 ${m.stage} / 5 阶</span>
+      </div>
+      <div style="background:var(--surface-soft);padding:12px;border-radius:10px;font-size:13.5px;margin-bottom:12px;">
+        <strong>原题：</strong>${m.stem}
+      </div>
+      <div style="font-size:13px;line-height:1.7;margin-bottom:12px;">
+        <strong>规范解析：</strong><br/>${m.analysis}
+      </div>
+      <div style="background:var(--warn-soft);padding:11px;border-radius:10px;font-size:12.5px;color:#92400E;margin-bottom:16px;">
+        <strong>📌 避坑总结（已入个人知识库）：</strong>${m.tip}
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="closeModal();startPractice('variant')">🔁 生成举一反三变式题</button>
+      </div>
+    `;
+    document.getElementById('modalBackdrop').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('modalBackdrop').classList.remove('open');
+  }
+
+  // ===== 刻意练习室 =====
+  function startPractice(mode) {
+    document.getElementById('practiceModeTag').textContent = mode === 'review' ? '艾宾浩斯到期复习' : '举一反三 · 刻意练习';
+    document.getElementById('practiceQ1').style.display = 'grid';
+    document.getElementById('practiceQ2').style.display = 'none';
+    document.getElementById('practiceCounter').textContent = '第 1 / 2 题';
+    document.getElementById('practiceBar').style.width = '50%';
+    document.getElementById('q1Feedback').style.display = 'none';
+    document.getElementById('q2Feedback').style.display = 'none';
+    document.getElementById('q2Draft').value = '';
+    document.querySelectorAll('#q1Options .option-btn').forEach(b => b.classList.remove('correct', 'wrong'));
+    switchView('practice');
+  }
+
+  function gradeQ1(btn, isRight) {
+    document.querySelectorAll('#q1Options .option-btn').forEach(b => b.classList.remove('correct', 'wrong'));
+    btn.classList.add(isRight ? 'correct' : 'wrong');
+    const fb = document.getElementById('q1Feedback');
+    fb.style.display = 'block';
+    fb.innerHTML = isRight
+      ? `<div class="step-grade step-ok">
+           <strong>✅ 回答正确！（本地 0ms 秒判）</strong><br/>
+           ∠BAC = 180° - 64° = 116°，∠BAD = 32°，故 ∠DAC = 84°。
+           <div style="margin-top:10px;"><button class="btn btn-primary btn-sm" onclick="goQ2()">下一题（解答题批改）→</button></div>
+         </div>`
+      : `<div class="step-grade step-err">
+           <strong>❌ 再算一下：</strong>顶角 ∠BAC = 180° - 2×32° = 116°，减去 ∠BAD = 32° 等于 84°（选 B）。
+           <div style="margin-top:10px;"><button class="btn btn-primary btn-sm" onclick="goQ2()">继续下一题 →</button></div>
+         </div>`;
+  }
+
+  function goQ2() {
+    document.getElementById('practiceQ1').style.display = 'none';
+    document.getElementById('practiceQ2').style.display = 'grid';
+    document.getElementById('practiceCounter').textContent = '第 2 / 2 题';
+    document.getElementById('practiceBar').style.width = '100%';
+  }
+
+  function fillMockDraft() {
+    document.getElementById('q2Draft').value =
+      '解：y = -(x² + 4x) - 1\n    = -(x + 2)² + 3\n所以对称轴为 x = -2，最大值为 3。';
+    showToast('已模拟识别纸面手写草稿为结构化步骤');
+  }
+
+  function gradeQ2() {
+    const val = document.getElementById('q2Draft').value.trim();
+    if (!val) {
+      fillMockDraft();
+    }
+    consumeQuota();
+    const fb = document.getElementById('q2Feedback');
+    fb.style.display = 'block';
+    fb.innerHTML = `
+      <div class="step-grade step-err">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <strong>🔎 AI 按步批改结果：部分错误（得分 40/100）</strong>
+          <span class="tag tag-red">定位：第 1 步 · 计算粗心</span>
+        </div>
+        <div>• <strong>第 1 步出错：</strong>提取负号时，<code>+4x</code> 应变为 <code>-4x</code>，你写成了 <code>+(4x)</code>。</div>
+        <div>• <strong>正确推导：</strong>y = -(x² - 4x) - 1 = -(x - 2)² + 3，对称轴为 <strong>x = 2</strong>，最大值为 <strong>3</strong>。</div>
+        <div style="margin-top:10px;display:flex;gap:8px;">
+          <button class="btn btn-primary btn-sm" onclick="finishPractice()">完成本轮结算</button>
+          <button class="btn btn-outline btn-sm" onclick="showToast('已生成 1 道同型巩固题')">再练 1 道巩固</button>
+        </div>
+      </div>`;
+  }
+
+  function finishPractice() {
+    document.getElementById('modalContent').innerHTML = `
+      <div style="text-align:center;padding:8px 0;">
+        <div style="font-size:38px;margin-bottom:8px;">🎉</div>
+        <h3 style="font-size:18px;margin-bottom:6px;">本轮刻意练习结算</h3>
+        <p style="font-size:13px;color:var(--text-sub);margin-bottom:16px;">艾宾浩斯复习队列与薄弱点画像已自动更新</p>
+      </div>
+      <div class="list-col" style="margin-bottom:16px;">
+        <div class="list-item">
+          <span>等腰三角形角度计算（变式）</span>
+          <span class="tag tag-green">✓ 过关 · 熟练度 +1（下次 4 天后）</span>
+        </div>
+        <div class="list-item">
+          <span>二次函数配方法提负号（变式）</span>
+          <span class="tag tag-warn">↺ 回炉 · 明日再次复查</span>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="closeModal();switchView('today')">返回今日工作台</button>
+    `;
+    document.getElementById('modalBackdrop').classList.add('open');
+  }
+
+  // ===== 学习计划 =====
+  function generateNewPlan() {
+    consumeQuota();
+    const box = document.getElementById('planDaysContainer');
+    const div = document.createElement('div');
+    div.className = 'list-item';
+    div.style.borderColor = '#3B5BDB';
+    div.innerHTML = `
+      <div>
+        <div style="font-size:13px;font-weight:600;">Day 3 · 专项变式过关测试（20 分钟）</div>
+        <div style="font-size:12px;color:var(--text-sub);">AI 新生成：2 道二次函数最值 + 1 道动态电路综合题</div>
+      </div>
+      <span class="tag tag-blue">AI 新排期</span>`;
+    box.appendChild(div);
+    showToast('已结合近期薄弱点与个人知识库生成新计划！');
+  }
+
+  // 初始化错题本
+  renderMistakes();
+</script>
+</body>
+</html>

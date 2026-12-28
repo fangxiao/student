@@ -1,0 +1,6 @@
+cases:
+  - name: "初中几何首轮启发式引导"
+    input: "我是初二学生，这道数学题不会：在△ABC中，AB=AC，D在BC上，AD=BD，∠C=36°，求∠DAC。请先启发引导我，不要直接给答案。"
+    expect_contains:
+      - "等腰"
+      - "36"

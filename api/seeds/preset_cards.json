@@ -1,0 +1,621 @@
+[
+  {
+    "pack_id": "en-middle-core-1",
+    "title": "初中英语高频核心词汇（精选 10 词）",
+    "stage": "middle",
+    "subject": "英语",
+    "card_type": "vocab",
+    "unit_tag": "初中高频核心·Unit 1",
+    "description": "中考阅读与完形高频实词，含音标、释义与双语例句",
+    "cards": [
+      {
+        "front_md": "environment",
+        "back_md": "n. 环境；自然环境\n例句：We should try our best to protect the environment.（我们应该尽力保护环境。）",
+        "payload": {
+          "word": "environment",
+          "phonetic": "/ɪnˈvaɪrənmənt/",
+          "pos": "n.",
+          "meaning_zh": "环境；自然环境",
+          "examples": [{"en": "We should try our best to protect the environment.", "zh": "我们应该尽力保护环境。"}],
+          "collocations": ["protect the environment", "natural environment"]
+        }
+      },
+      {
+        "front_md": "encourage",
+        "back_md": "v. 鼓励；激励\n例句：My teacher always encourages me to speak English aloud.（老师总是鼓励我大声说英语。）",
+        "payload": {
+          "word": "encourage",
+          "phonetic": "/ɪnˈkʌrɪdʒ/",
+          "pos": "v.",
+          "meaning_zh": "鼓励；激励",
+          "examples": [{"en": "My teacher always encourages me to speak English aloud.", "zh": "老师总是鼓励我大声说英语。"}],
+          "collocations": ["encourage sb. to do sth."]
+        }
+      },
+      {
+        "front_md": "experience",
+        "back_md": "n. 经验（不可数）；经历（可数） / v. 经历\n例句：It was an unforgettable experience for all of us.（对我们所有人来说那都是一次难忘的经历。）",
+        "payload": {
+          "word": "experience",
+          "phonetic": "/ɪkˈspɪəriəns/",
+          "pos": "n./v.",
+          "meaning_zh": "经验；经历",
+          "examples": [{"en": "It was an unforgettable experience for all of us.", "zh": "对我们所有人来说那都是一次难忘的经历。"}],
+          "collocations": ["rich experience", "have experience in"]
+        }
+      },
+      {
+        "front_md": "improve",
+        "back_md": "v. 提高；改善\n例句：Reading every day helps improve your writing skills.（每天阅读有助于提高写作能力。）",
+        "payload": {
+          "word": "improve",
+          "phonetic": "/ɪmˈpruːv/",
+          "pos": "v.",
+          "meaning_zh": "提高；改善",
+          "examples": [{"en": "Reading every day helps improve your writing skills.", "zh": "每天阅读有助于提高写作能力。"}],
+          "collocations": ["improve oneself", "improve the quality of"]
+        }
+      },
+      {
+        "front_md": "communicate",
+        "back_md": "v. 交流；沟通\n例句：Good listeners communicate better with their friends.（善于倾听的人更容易和朋友沟通。）",
+        "payload": {
+          "word": "communicate",
+          "phonetic": "/kəˈmjuːnɪkeɪt/",
+          "pos": "v.",
+          "meaning_zh": "交流；沟通",
+          "examples": [{"en": "Good listeners communicate better with their friends.", "zh": "善于倾听的人更容易和朋友沟通。"}],
+          "collocations": ["communicate with sb."]
+        }
+      },
+      {
+        "front_md": "confident",
+        "back_md": "adj. 自信的；有把握的\n例句：Be confident in yourself and you will make progress.（相信自己，你一定会进步。）",
+        "payload": {
+          "word": "confident",
+          "phonetic": "/ˈkɒnfɪdənt/",
+          "pos": "adj.",
+          "meaning_zh": "自信的；有把握的",
+          "examples": [{"en": "Be confident in yourself and you will make progress.", "zh": "相信自己，你一定会进步。"}],
+          "collocations": ["be confident in", "be confident of"]
+        }
+      },
+      {
+        "front_md": "provide",
+        "back_md": "v. 提供；供应\n例句：The school library provides students with plenty of books.（学校图书馆为学生提供了大量书籍。）",
+        "payload": {
+          "word": "provide",
+          "phonetic": "/prəˈvaɪd/",
+          "pos": "v.",
+          "meaning_zh": "提供；供应",
+          "examples": [{"en": "The school library provides students with plenty of books.", "zh": "学校图书馆为学生提供了大量书籍。"}],
+          "collocations": ["provide sb. with sth.", "provide sth. for sb."]
+        }
+      },
+      {
+        "front_md": "develop",
+        "back_md": "v. 发展；养成（习惯）\n例句：It is important to develop good study habits early.（尽早养成良好的学习习惯很重要。）",
+        "payload": {
+          "word": "develop",
+          "phonetic": "/dɪˈveləp/",
+          "pos": "v.",
+          "meaning_zh": "发展；养成",
+          "examples": [{"en": "It is important to develop good study habits early.", "zh": "尽早养成良好的学习习惯很重要。"}],
+          "collocations": ["develop a habit", "developing country"]
+        }
+      },
+      {
+        "front_md": "challenge",
+        "back_md": "n. 挑战 / v. 向……挑战\n例句：Every challenge is a chance to grow stronger.（每一次挑战都是变得更强的机会。）",
+        "payload": {
+          "word": "challenge",
+          "phonetic": "/ˈtʃælɪndʒ/",
+          "pos": "n./v.",
+          "meaning_zh": "挑战",
+          "examples": [{"en": "Every challenge is a chance to grow stronger.", "zh": "每一次挑战都是变得更强的机会。"}],
+          "collocations": ["face a challenge", "take on a challenge"]
+        }
+      },
+      {
+        "front_md": "achieve",
+        "back_md": "v. 实现；达到（目标）\n例句：Work hard and you will achieve your dream one day.（努力奋斗，总有一天你会实现梦想。）",
+        "payload": {
+          "word": "achieve",
+          "phonetic": "/əˈtʃiːv/",
+          "pos": "v.",
+          "meaning_zh": "实现；达到",
+          "examples": [{"en": "Work hard and you will achieve your dream one day.", "zh": "努力奋斗，总有一天你会实现梦想。"}],
+          "collocations": ["achieve one's goal", "achieve success"]
+        }
+      }
+    ]
+  },
+  {
+    "pack_id": "en-primary-core-1",
+    "title": "小学英语日常核心词（精选 6 词）",
+    "stage": "primary",
+    "subject": "英语",
+    "card_type": "vocab",
+    "unit_tag": "小学基础词汇·Unit 1",
+    "description": "小学高频生活与校园词汇，含音标与简单例句",
+    "cards": [
+      {
+        "front_md": "library",
+        "back_md": "n. 图书馆\n例句：I like reading books in the library.（我喜欢在图书馆看书。）",
+        "payload": {
+          "word": "library",
+          "phonetic": "/ˈlaɪbrəri/",
+          "pos": "n.",
+          "meaning_zh": "图书馆",
+          "examples": [{"en": "I like reading books in the library.", "zh": "我喜欢在图书馆看书。"}]
+        }
+      },
+      {
+        "front_md": "weather",
+        "back_md": "n. 天气\n例句：What is the weather like today?（今天天气怎么样？）",
+        "payload": {
+          "word": "weather",
+          "phonetic": "/ˈweðə(r)/",
+          "pos": "n.",
+          "meaning_zh": "天气",
+          "examples": [{"en": "What is the weather like today?", "zh": "今天天气怎么样？"}]
+        }
+      },
+      {
+        "front_md": "favorite",
+        "back_md": "adj. 最喜爱的\n例句：My favorite subject is English.（我最喜欢的科目是英语。）",
+        "payload": {
+          "word": "favorite",
+          "phonetic": "/ˈfeɪvərɪt/",
+          "pos": "adj.",
+          "meaning_zh": "最喜爱的",
+          "examples": [{"en": "My favorite subject is English.", "zh": "我最喜欢的科目是英语。"}]
+        }
+      },
+      {
+        "front_md": "helpful",
+        "back_md": "adj. 有帮助的；乐于助人的\n例句：She is very helpful at home.（她在家里很乐于助人。）",
+        "payload": {
+          "word": "helpful",
+          "phonetic": "/ˈhelpfl/",
+          "pos": "adj.",
+          "meaning_zh": "有帮助的；乐于助人的",
+          "examples": [{"en": "She is very helpful at home.", "zh": "她在家里很乐于助人。"}]
+        }
+      },
+      {
+        "front_md": "breakfast",
+        "back_md": "n. 早餐\n例句：I have milk and bread for breakfast.（我早餐喝牛奶吃面包。）",
+        "payload": {
+          "word": "breakfast",
+          "phonetic": "/ˈbrekfəst/",
+          "pos": "n.",
+          "meaning_zh": "早餐",
+          "examples": [{"en": "I have milk and bread for breakfast.", "zh": "我早餐喝牛奶吃面包。"}]
+        }
+      },
+      {
+        "front_md": "weekend",
+        "back_md": "n. 周末\n例句：We often go to the park on the weekend.（我们经常周末去公园。）",
+        "payload": {
+          "word": "weekend",
+          "phonetic": "/ˌwiːkˈend/",
+          "pos": "n.",
+          "meaning_zh": "周末",
+          "examples": [{"en": "We often go to the park on the weekend.", "zh": "我们经常周末去公园。"}]
+        }
+      }
+    ]
+  },
+  {
+    "pack_id": "zh-middle-poems-1",
+    "title": "初中语文必背古诗名句（精选 5 篇）",
+    "stage": "middle",
+    "subject": "语文",
+    "card_type": "poem",
+    "unit_tag": "部编初中必背古诗·第一辑",
+    "description": "中考高频默写古诗，含重点名句挖空与易错字提示",
+    "cards": [
+      {
+        "front_md": "《望岳》 · 杜甫（唐）\n请背诵全诗并重点默写颔联与尾联",
+        "back_md": "岱宗夫如何？齐鲁青未了。\n造化钟神秀，阴阳割昏晓。\n荡胸生曾云，决眦入归鸟。\n会当凌绝顶，一览众山小。",
+        "payload": {
+          "title": "望岳",
+          "author": "杜甫",
+          "dynasty": "唐",
+          "sentences": [
+            "岱宗夫如何？齐鲁青未了。",
+            "造化钟神秀，阴阳割昏晓。",
+            "荡胸生曾云，决眦入归鸟。",
+            "会当凌绝顶，一览众山小。"
+          ],
+          "key_blanks": [
+            {"prompt": "造化钟神秀，________。", "answer": "阴阳割昏晓", "hard_chars": ["割", "昏"]},
+            {"prompt": "________，一览众山小。", "answer": "会当凌绝顶", "hard_chars": ["凌", "绝"]}
+          ],
+          "appreciation": "通过描绘泰山雄伟磅礴的气象，表现诗人不怕困难、敢于攀登绝顶的雄心壮志。"
+        }
+      },
+      {
+        "front_md": "《观沧海》 · 曹操（东汉）\n请背诵并默写写水势与胸襟的名句",
+        "back_md": "东临碣石，以观沧海。\n水何澹澹，山岛竦峙。\n树木丛生，百草丰茂。\n秋风萧瑟，洪波涌起。\n日月之行，若出其中；\n星汉灿烂，若出其里。\n幸甚至哉，歌以咏志。",
+        "payload": {
+          "title": "观沧海",
+          "author": "曹操",
+          "dynasty": "东汉",
+          "sentences": [
+            "东临碣石，以观沧海。",
+            "水何澹澹，山岛竦峙。",
+            "树木丛生，百草丰茂。",
+            "秋风萧瑟，洪波涌起。",
+            "日月之行，若出其中；星汉灿烂，若出其里。"
+          ],
+          "key_blanks": [
+            {"prompt": "水何澹澹，________。", "answer": "山岛竦峙", "hard_chars": ["澹", "竦", "峙"]},
+            {"prompt": "日月之行，若出其中；________，若出其里。", "answer": "星汉灿烂", "hard_chars": ["灿", "烂"]}
+          ],
+          "appreciation": "以沧海吞吐日月星汉之景，抒发统一天下的宏伟抱负。"
+        }
+      },
+      {
+        "front_md": "《行路难（其一）》 · 李白（唐）\n请背诵并默写表达乐观信念的名句",
+        "back_md": "金樽清酒斗十千，玉盘珍羞直万钱。\n停杯投箸不能食，拔剑四顾心茫然。\n欲渡黄河冰塞川，将登太行雪满山。\n闲来垂钓碧溪上，忽复乘舟梦日边。\n行路难，行路难，多歧路，今安在？\n长风破浪会有时，直挂云帆济沧海。",
+        "payload": {
+          "title": "行路难（其一）",
+          "author": "李白",
+          "dynasty": "唐",
+          "sentences": [
+            "停杯投箸不能食，拔剑四顾心茫然。",
+            "欲渡黄河冰塞川，将登太行雪满山。",
+            "长风破浪会有时，直挂云帆济沧海。"
+          ],
+          "key_blanks": [
+            {"prompt": "长风破浪会有时，________。", "answer": "直挂云帆济沧海", "hard_chars": ["济", "沧"]}
+          ],
+          "appreciation": "在苦闷徘徊中依然充满理想与自信，表现积极乐观的豪情。"
+        }
+      },
+      {
+        "front_md": "《岳阳楼记》名句 · 范仲淹（北宋）\n请默写体现古仁人胸怀与政治抱负的名句",
+        "back_md": "不以物喜，不以己悲。\n先天下之忧而忧，后天下之乐而乐。",
+        "payload": {
+          "title": "岳阳楼记（节选）",
+          "author": "范仲淹",
+          "dynasty": "北宋",
+          "sentences": [
+            "不以物喜，不以己悲。",
+            "先天下之忧而忧，后天下之乐而乐。"
+          ],
+          "key_blanks": [
+            {"prompt": "________，后天下之乐而乐。", "answer": "先天下之忧而忧", "hard_chars": ["忧"]}
+          ],
+          "appreciation": "表达超越个人得失、以天下苍生为念的崇高情怀。"
+        }
+      },
+      {
+        "front_md": "《水调歌头·明月几时有》名句 · 苏轼（北宋）\n请默写蕴含哲理与美好祝愿的名句",
+        "back_md": "人有悲欢离合，月有阴晴圆缺，此事古难全。\n但愿人长久，千里共婵娟。",
+        "payload": {
+          "title": "水调歌头",
+          "author": "苏轼",
+          "dynasty": "北宋",
+          "sentences": [
+            "人有悲欢离合，月有阴晴圆缺，此事古难全。",
+            "但愿人长久，千里共婵娟。"
+          ],
+          "key_blanks": [
+            {"prompt": "但愿人长久，________。", "answer": "千里共婵娟", "hard_chars": ["婵", "娟"]}
+          ],
+          "appreciation": "寄托对亲人的思念与豁达乐观的人生态度。"
+        }
+      }
+    ]
+  },
+  {
+    "pack_id": "zh-middle-dictation-1",
+    "title": "初中语文高频易错字词听写（精选 6 词）",
+    "stage": "middle",
+    "subject": "语文",
+    "card_type": "dictation",
+    "unit_tag": "易错字词听写·第一辑",
+    "description": "中考字形题高频易错词，含拼音、释义与易错字提醒",
+    "cards": [
+      {
+        "front_md": "yùn niàng（原指造酒发酵，比喻做准备工作）",
+        "back_md": "酝酿\n易错字：酝（酉字旁）、酿（酉字旁）",
+        "payload": {"word": "酝酿", "pinyin": "yùn niàng", "hint": "原指造酒发酵，比喻做准备工作", "hard_chars": ["酝", "酿"]}
+      },
+      {
+        "front_md": "jìng mì（安静、宁静）",
+        "back_md": "静谧\n易错字：谧（言字旁+必+皿）",
+        "payload": {"word": "静谧", "pinyin": "jìng mì", "hint": "安静、宁静", "hard_chars": ["谧"]}
+      },
+      {
+        "front_md": "qīng chè（清净而透明）",
+        "back_md": "清澈\n易错字：澈（三点水+育+攵）",
+        "payload": {"word": "清澈", "pinyin": "qīng chè", "hint": "清净而透明", "hard_chars": ["澈"]}
+      },
+      {
+        "front_md": "qiè ér bù shě（不停地雕刻，比喻有恒心、有毅力）",
+        "back_md": "锲而不舍\n易错字：锲（金字旁，不读 qì）",
+        "payload": {"word": "锲而不舍", "pinyin": "qiè ér bù shě", "hint": "比喻有恒心、有毅力", "hard_chars": ["锲"]}
+      },
+      {
+        "front_md": "fù rú jiē zhī（妇女和小孩都知道，形容人所共知）",
+        "back_md": "妇孺皆知\n易错字：孺（子字旁+需）",
+        "payload": {"word": "妇孺皆知", "pinyin": "fù rú jiē zhī", "hint": "形容众所周知", "hard_chars": ["孺"]}
+      },
+      {
+        "front_md": "xiāng dé yì zhāng（互相配合映衬，更能显出各自的长处）",
+        "back_md": "相得益彰\n易错字：彰（不是“章”）",
+        "payload": {"word": "相得益彰", "pinyin": "xiāng dé yì zhāng", "hint": "互相配合更能显出长处", "hard_chars": ["彰"]}
+      }
+    ]
+  },
+  {
+    "pack_id": "math-middle-formulas-1",
+    "title": "初中数学核心公式与定理卡（精选 5 卡）",
+    "stage": "middle",
+    "subject": "数学",
+    "card_type": "formula",
+    "unit_tag": "代数与几何核心公式",
+    "description": "高频必背公式与易错适用条件速记卡",
+    "cards": [
+      {
+        "front_md": "一元二次方程求根公式与判别式",
+        "back_md": "对于 $ax^2+bx+c=0\\ (a\\neq 0)$：\n- 判别式 $\\Delta = b^2 - 4ac$\n- 当 $\\Delta \\ge 0$ 时，$x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}$\n- 韦达定理：$x_1+x_2 = -\\frac{b}{a},\\ x_1 x_2 = \\frac{c}{a}$",
+        "payload": {"topic": "一元二次方程", "pitfall": "别忘先检验 a ≠ 0 且 Δ ≥ 0"}
+      },
+      {
+        "front_md": "完全平方公式与平方差公式",
+        "back_md": "- $(a \\pm b)^2 = a^2 \\pm 2ab + b^2$\n- $a^2 - b^2 = (a+b)(a-b)$\n- 常见变形：$a^2+b^2 = (a+b)^2 - 2ab$",
+        "payload": {"topic": "整式乘法与因式分解", "pitfall": "展开 (a-b)² 勿漏中间项 -2ab"}
+      },
+      {
+        "front_md": "二次函数顶点式与对称轴",
+        "back_md": "一般式 $y = ax^2+bx+c\\ (a\\neq 0)$：\n- 对称轴：$x = -\\frac{b}{2a}$\n- 顶点坐标：$\\left(-\\frac{b}{2a},\\ \\frac{4ac-b^2}{4a}\\right)$\n- 顶点式：$y = a(x-h)^2 + k$，顶点为 $(h, k)$",
+        "payload": {"topic": "二次函数", "pitfall": "平移口诀：左加右减（对 x），上加下减（对常数项）"}
+      },
+      {
+        "front_md": "勾股定理与常见勾股数",
+        "back_md": "直角三角形两直角边 $a,b$ 与斜边 $c$ 满足：$a^2 + b^2 = c^2$\n常见勾股数：$(3,4,5)$、$(5,12,13)$、$(6,8,10)$、$(7,24,25)$、$(8,15,17)$",
+        "payload": {"topic": "勾股定理", "pitfall": "未明确哪条边是斜边时要分类讨论"}
+      },
+      {
+        "front_md": "相似三角形判定定理",
+        "back_md": "1. 两角分别相等（AA）\n2. 两边成比例且夹角相等（SAS）\n3. 三边成比例（SSS）\n性质：周长比等于相似比 $k$，面积比等于 $k^2$",
+        "payload": {"topic": "相似三角形", "pitfall": "面积比是相似比的平方，不是相似比本身"}
+      }
+    ]
+  },
+  {
+    "pack_id": "phys-middle-formulas-1",
+    "title": "初中物理核心公式与规律卡（精选 5 卡）",
+    "stage": "middle",
+    "subject": "物理",
+    "card_type": "formula",
+    "unit_tag": "力学与电学核心公式",
+    "description": "中考必背物理公式、单位换算与适用条件",
+    "cards": [
+      {
+        "front_md": "欧姆定律及其变形公式",
+        "back_md": "- 基本式：$I = \\frac{U}{R}$\n- 求电压：$U = IR$\n- 求电阻：$R = \\frac{U}{I}$（仅用于计算，电阻本身与 $U,I$ 无关）",
+        "payload": {"topic": "欧姆定律", "pitfall": "必须满足同一段纯电阻电路且同一时刻"}
+      },
+      {
+        "front_md": "电功与电功率核心公式",
+        "back_md": "- 普适式：$W = UIt$，$P = UI = \\frac{W}{t}$\n- 纯电阻推导式：$P = I^2 R = \\frac{U^2}{R}$",
+        "payload": {"topic": "电功率", "pitfall": "串联比较电功率常用 $P=I^2R$，并联常用 $P=U^2/R$"}
+      },
+      {
+        "front_md": "压强与液体压强公式",
+        "back_md": "- 固体/普适压强：$p = \\frac{F}{S}$\n- 液体压强：$p = \\rho g h$（$h$ 为距自由液面的竖直深度）",
+        "payload": {"topic": "压强", "pitfall": "注意 $S$ 是受力接触面积，单位须换算为 $\\text{m}^2$"}
+      },
+      {
+        "front_md": "阿基米德原理（浮力）",
+        "back_md": "$F_{\\text{浮}} = G_{\\text{排}} = \\rho_{\\text{液}} g V_{\\text{排}}$\n漂浮或悬浮时：$F_{\\text{浮}} = G_{\\text{物}}$",
+        "payload": {"topic": "浮力", "pitfall": "$V_{\\text{排}}$ 是浸入液体的体积，不一定等于物体总体积"}
+      },
+      {
+        "front_md": "杠杆平衡条件",
+        "back_md": "$F_1 l_1 = F_2 l_2$\n省力杠杆：$l_1 > l_2$；费力杠杆：$l_1 < l_2$",
+        "payload": {"topic": "简单机械", "pitfall": "力臂是支点到力的作用线的垂直距离，不是支点到作用点的连线"}
+      }
+    ]
+  },
+  {
+    "pack_id": "hist-middle-flashcards-1",
+    "title": "初中历史高频时间轴与采分点闪卡（精选 5 卡）",
+    "stage": "middle",
+    "subject": "历史",
+    "card_type": "flashcard",
+    "unit_tag": "中国古代与近代核心考点",
+    "description": "高频重大事件背景、核心内容与历史影响采分点",
+    "cards": [
+      {
+        "front_md": "商鞅变法（公元前 356 年）的核心内容与历史影响是什么？",
+        "back_md": "**核心内容**：确立县制；废井田、允许土地自由买卖；奖励耕织、奖励军功。\n**影响采分点**：使秦国国力大增，提高了军队战斗力，为以后秦国统一全国奠定了基础。",
+        "payload": {"keywords": ["确立县制", "奖励耕织", "奖励军功", "奠定统一基础"]}
+      },
+      {
+        "front_md": "丝绸之路的开辟者、路线及历史意义？",
+        "back_md": "**开辟**：西汉张骞通西域。\n**路线**：长安 → 河西走廊 → 西域 → 中亚、西亚 → 欧洲。\n**意义采分点**：古代东西方往来的大动脉，极大促进了中国同其他国家和地区的贸易与文化交流。",
+        "payload": {"keywords": ["张骞", "长安", "东西方大动脉", "贸易与文化交流"]}
+      },
+      {
+        "front_md": "洋务运动的口号、代表人物及历史地位？",
+        "back_md": "**口号**：前期「自强」（军事工业），后期「求富」（民用企业）。\n**地位采分点**：中国历史上第一次近代化运动，客观上促进了中国民族资本主义的产生。",
+        "payload": {"keywords": ["自强", "求富", "第一次近代化运动", "民族资本主义"]}
+      },
+      {
+        "front_md": "五四运动（1919 年）的导火线与历史意义？",
+        "back_md": "**导火线**：巴黎和会上中国外交的失败。\n**意义采分点**：彻底反帝反封建的伟大爱国革命运动；中国旧民主主义革命走向新民主主义革命的转折点。",
+        "payload": {"keywords": ["巴黎和会", "反帝反封建", "新民主主义革命转折点"]}
+      },
+      {
+        "front_md": "中共十一届三中全会（1978 年）的伟大转折意义？",
+        "back_md": "**核心决策**：把党和国家工作中心转移到经济建设上来，实行改革开放。\n**意义采分点**：新中国成立以来党的历史上具有深远意义的伟大转折，开启了改革开放和社会主义现代化建设新时期。",
+        "payload": {"keywords": ["经济建设", "改革开放", "伟大转折", "新时期"]}
+      }
+    ]
+  },
+  {
+    "pack_id": "bio-middle-flashcards-1",
+    "title": "初中生物核心概念与生理过程闪卡（精选 4 卡）",
+    "stage": "middle",
+    "subject": "生物",
+    "card_type": "flashcard",
+    "unit_tag": "细胞、光合呼吸与遗传基础",
+    "description": "高频实验结论与生物过程采分关键词",
+    "cards": [
+      {
+        "front_md": "光合作用与呼吸作用的核心区别（场所、原料、产物、能量变化）？",
+        "back_md": "- **光合作用**：叶绿体；原料 $\\text{CO}_2+\\text{H}_2\\text{O}$；产物有机物+$\\text{O}_2$；**储存能量**（需光）。\n- **呼吸作用**：线粒体；原料有机物+$\\text{O}_2$；产物 $\\text{CO}_2+\\text{H}_2\\text{O}$；**释放能量**（有光无光均进行）。",
+        "payload": {"keywords": ["叶绿体", "线粒体", "储存能量", "释放能量"]}
+      },
+      {
+        "front_md": "对照实验设计的两大核心原则是什么？",
+        "back_md": "1. **单一变量原则**：除探究变量外，其余条件必须完全相同且适宜；\n2. **重复实验原则**：多组样本取平均值，减小偶然误差。",
+        "payload": {"keywords": ["单一变量", "重复实验", "减小误差"]}
+      },
+      {
+        "front_md": "植物细胞与动物细胞结构的主要区别？",
+        "back_md": "植物细胞一般具有而动物细胞没有：**细胞壁、液泡、叶绿体**（注意：植物根尖细胞无叶绿体）。",
+        "payload": {"keywords": ["细胞壁", "液泡", "叶绿体"]}
+      },
+      {
+        "front_md": "生态系统能量流动与物质循环的特点？",
+        "back_md": "- **能量流动**：单向流动、逐级递减（传递效率约 10%~20%）；\n- **有毒物质**：沿食物链富集（营养级越高含量越多）。",
+        "payload": {"keywords": ["单向流动", "逐级递减", "生物富集"]}
+      }
+    ]
+  },
+  {
+    "pack_id": "chem-middle-equations-1",
+    "title": "初中化学必背核心方程式（精选 6 个）",
+    "stage": "middle",
+    "subject": "化学",
+    "card_type": "formula",
+    "unit_tag": "必背化学方程式·第一辑",
+    "description": "中考高频化学方程式默写，含反应条件与气体/沉淀符号提醒",
+    "cards": [
+      {
+        "front_md": "实验室用过氧化氢（双氧水）制取氧气",
+        "back_md": "$2\\text{H}_2\\text{O}_2 \\xlongequal{\\text{MnO}_2} 2\\text{H}_2\\text{O} + \\text{O}_2\\uparrow$",
+        "payload": {
+          "equation_plain": "2H2O2=2H2O+O2",
+          "condition": "MnO2（二氧化锰催化）",
+          "pitfall": "勿漏配平系数 2、催化条件 MnO2 与气体符号 ↑"
+        }
+      },
+      {
+        "front_md": "铁丝在纯氧中剧烈燃烧（火星四射）",
+        "back_md": "$3\\text{Fe} + 2\\text{O}_2 \\xlongequal{\\text{点燃}} \\text{Fe}_3\\text{O}_4$",
+        "payload": {
+          "equation_plain": "3Fe+2O2=Fe3O4",
+          "condition": "点燃",
+          "pitfall": "产物是四氧化三铁 Fe3O4，不是 Fe2O3；集气瓶底要放少量水或细沙"
+        }
+      },
+      {
+        "front_md": "实验室用大理石与稀盐酸制取二氧化碳",
+        "back_md": "$\\text{CaCO}_3 + 2\\text{HCl} = \\text{CaCl}_2 + \\text{H}_2\\text{O} + \\text{CO}_2\\uparrow$",
+        "payload": {
+          "equation_plain": "CaCO3+2HCl=CaCl2+H2O+CO2",
+          "condition": "常温",
+          "pitfall": "勿用稀硫酸（生成微溶 CaSO4 覆盖表面阻止反应）"
+        }
+      },
+      {
+        "front_md": "二氧化碳通入澄清石灰水变浑浊（检验 CO2）",
+        "back_md": "$\\text{CO}_2 + \\text{Ca(OH)}_2 = \\text{CaCO}_3\\downarrow + \\text{H}_2\\text{O}$",
+        "payload": {
+          "equation_plain": "CO2+Ca(OH)2=CaCO3+H2O",
+          "condition": "常温",
+          "pitfall": "碳酸钙后必须标沉淀符号 ↓"
+        }
+      },
+      {
+        "front_md": "工业高炉炼铁（一氧化碳还原氧化铁）",
+        "back_md": "$3\\text{CO} + \\text{Fe}_2\\text{O}_3 \\xlongequal{\\text{高温}} 2\\text{Fe} + 3\\text{CO}_2$",
+        "payload": {
+          "equation_plain": "3CO+Fe2O3=2Fe+3CO2",
+          "condition": "高温",
+          "pitfall": "条件写「高温」不是加热；CO2 不标 ↑（反应物已有气体 CO）"
+        }
+      },
+      {
+        "front_md": "氢氧化钠与稀盐酸中和反应",
+        "back_md": "$\\text{NaOH} + \\text{HCl} = \\text{NaCl} + \\text{H}_2\\text{O}$",
+        "payload": {
+          "equation_plain": "NaOH+HCl=NaCl+H2O",
+          "condition": "常温",
+          "pitfall": "酸碱中和生成盐和水，放热反应"
+        }
+      }
+    ]
+  },
+  {
+    "pack_id": "geo-middle-flashcards-1",
+    "title": "初中地理区域特征与气候规律闪卡（精选 4 卡）",
+    "stage": "middle",
+    "subject": "地理",
+    "card_type": "flashcard",
+    "unit_tag": "气候与地形区核心规律",
+    "description": "高频气候成因、秦岭—淮河线与区位分析模板",
+    "cards": [
+      {
+        "front_md": "秦岭—淮河一线的 4 条核心地理分界意义？",
+        "back_md": "1. 1 月 $0^\\circ\\text{C}$ 等温线；\n2. 800mm 年等降水量线；\n3. 湿润区与半湿润区分界；\n4. 亚热带季风与温带季风气候分界（南方水田 vs 北方旱地）。",
+        "payload": {"keywords": ["0℃等温线", "800mm", "湿润与半湿润", "水田与旱地"]}
+      },
+      {
+        "front_md": "我国气候的两大主要特征及夏季风影响？",
+        "back_md": "**特征**：气候复杂多样、季风气候显著。\n**夏季风**：来自太平洋（东南风）与印度洋（西南风），温暖湿润，带来**雨热同期**，利于农业生产，但也易引发旱涝灾害。",
+        "payload": {"keywords": ["气候复杂多样", "季风气候显著", "雨热同期", "旱涝灾害"]}
+      },
+      {
+        "front_md": "分析某地区农业发展的自然区位条件（答题模板）？",
+        "back_md": "从 4 个维度切入：**气候**（光照、热量、降水、昼夜温差）、**地形**（平坦开阔）、**水源**（河流灌溉）、**土壤**（肥沃）。",
+        "payload": {"keywords": ["气候", "地形", "水源", "土壤"]}
+      },
+      {
+        "front_md": "长江与黄河中下游最突出的生态问题及治理措施？",
+        "back_md": "- **黄河中游**：水土流失（黄土高原）→ 植树种草、修建梯田；**下游**「地上河」→ 加固堤坝、调水调沙。\n- **长江中下游**：洪涝灾害 → 退田还湖、裁弯取直、修建三峡等水利工程。",
+        "payload": {"keywords": ["水土流失", "地上河", "退田还湖", "植树种草"]}
+      }
+    ]
+  },
+  {
+    "pack_id": "pol-middle-flashcards-1",
+    "title": "初中道法/政治核心原理与答题模板闪卡（精选 4 卡）",
+    "stage": "middle",
+    "subject": "政治",
+    "card_type": "flashcard",
+    "unit_tag": "材料分析核心采分模板",
+    "description": "高频法治、创新、绿色发展与多主体分析答题模板",
+    "cards": [
+      {
+        "front_md": "「建设创新型国家」多主体答题模板（国家/企业/青少年）？",
+        "back_md": "- **国家**：实施科教兴国、人才强国、创新驱动发展战略，增强自主创新能力；\n- **企业**：提升自主研发能力，掌握核心关键技术（企业是科技和经济紧密结合的重要力量）；\n- **青少年**：努力学习科学文化知识，培养创新精神和实践能力，敢于质疑。",
+        "payload": {"keywords": ["科教兴国", "创新驱动", "自主创新", "企业核心技术", "青少年实践"]}
+      },
+      {
+        "front_md": "「坚持绿色发展、建设生态文明」的核心采分句？",
+        "back_md": "1. 坚持**节约资源和保护环境**的基本国策；\n2. 坚持**创新、协调、绿色、开放、共享**的新发展理念；\n3. 绿水青山就是金山银山，走生产发展、生活富裕、生态良好的文明发展道路。",
+        "payload": {"keywords": ["节约资源和保护环境", "新发展理念", "绿水青山就是金山银山"]}
+      },
+      {
+        "front_md": "「全面依法治国」的基本要求（16 字方针）？",
+        "back_md": "**科学立法、严格执法、公正司法、全民守法**。\n其中：厉行法治是对全体社会成员的共同要求，要坚持依法治国与以德治国相结合。",
+        "payload": {"keywords": ["科学立法", "严格执法", "公正司法", "全民守法", "依法治国与以德治国"]}
+      },
+      {
+        "front_md": "权利与义务的关系（高频辨析题模板）？",
+        "back_md": "1. 公民的权利与义务**相互依存、相互促进**；\n2. 公民既是合法权利的享有者，又是法定义务的承担者；\n3. 坚持权利和义务相统一，任何公民既不能只享受权利而不承担义务，也不应只承担义务而不享受权利。",
+        "payload": {"keywords": ["相互依存", "相互促进", "权利和义务相统一"]}
+      }
+    ]
+  }
+]

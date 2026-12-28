@@ -1,0 +1,6 @@
+cases:
+  - name: "生成一道初中数学同型变式题"
+    input: "请为初二数学错题「y=-2x^2+8x-3求最大值」生成1道同型换数变式选择题，输出标准JSON。"
+    expect_contains:
+      - "questions"
+      - "solution_md"

@@ -1,0 +1,6 @@
+cases:
+  - name: "生成5天初中数学二次函数学习计划"
+    input: "请为初二学生制定5天数学二次函数配方法学习计划，输出严格JSON。"
+    expect_contains:
+      - "title"
+      - "tasks"

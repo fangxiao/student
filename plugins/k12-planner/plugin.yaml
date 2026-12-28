@@ -1,0 +1,11 @@
+name: k12-planner
+display_name: "K12 薄弱点诊断与学习规划引擎"
+version: 0.1.0
+description: "结合学生历史错题分布与新课标知识点树，生成可执行的分天微任务学习计划。"
+author: Student Workbench
+model: auto
+depends_on: []
+skills:
+  - id: skill:k12_generate_plan
+    file: ./skills/generate_plan.py
+tools: []

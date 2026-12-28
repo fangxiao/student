@@ -1,0 +1,14 @@
+name: k12-tutor
+display_name: "K12 全学科启发式讲题引擎"
+version: 0.1.0
+description: "面向全国小学到高中（K12）全学科的启发式讲题与错题归因引擎，支持分步引导、精确图解与标准错题摘要。"
+author: Student Workbench
+model: auto
+depends_on:
+  - tool:html_render@^1.0
+skills:
+  - id: skill:k12_socratic_tutor
+    file: ./skills/socratic_tutor.py
+  - id: skill:k12_extract_mistake
+    file: ./skills/extract_mistake.py
+tools: []

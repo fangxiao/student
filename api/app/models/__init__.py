@@ -1,0 +1,35 @@
+from app.models.base import Base
+from app.models.tables import (
+    AudioAttempt,
+    EssaySubmission,
+    ExamSubmission,
+    KnowledgeNode,
+    MemoryCard,
+    Mistake,
+    PracticeItem,
+    PracticeSession,
+    Question,
+    StudentProfile,
+    StudyPlan,
+    StudyPlanTask,
+    UsageLog,
+    UserQuota,
+)
+
+__all__ = [
+    "AudioAttempt",
+    "Base",
+    "EssaySubmission",
+    "ExamSubmission",
+    "KnowledgeNode",
+    "MemoryCard",
+    "Mistake",
+    "PracticeItem",
+    "PracticeSession",
+    "Question",
+    "StudentProfile",
+    "StudyPlan",
+    "StudyPlanTask",
+    "UsageLog",
+    "UserQuota",
+]

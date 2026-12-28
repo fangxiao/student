@@ -1,0 +1,195 @@
+[
+  {
+    "stage": "primary",
+    "subject": "数学",
+    "code": "P-MATH-01",
+    "name": "数与代数",
+    "children": [
+      {"code": "P-MATH-01-01", "name": "四则运算与简便计算"},
+      {"code": "P-MATH-01-02", "name": "小数与分数的意义和运算"},
+      {"code": "P-MATH-01-03", "name": "简易方程与比例应用题"}
+    ]
+  },
+  {
+    "stage": "primary",
+    "subject": "数学",
+    "code": "P-MATH-02",
+    "name": "图形与几何",
+    "children": [
+      {"code": "P-MATH-02-01", "name": "平面图形周长与面积"},
+      {"code": "P-MATH-02-02", "name": "立体图形表面积与体积"},
+      {"code": "P-MATH-02-03", "name": "图形的平移、旋转与轴对称"}
+    ]
+  },
+  {
+    "stage": "primary",
+    "subject": "语文",
+    "code": "P-CHN-01",
+    "name": "字词句基础",
+    "children": [
+      {"code": "P-CHN-01-01", "name": "拼音、生字与形近字辨析"},
+      {"code": "P-CHN-01-02", "name": "成语理解与病句修改"}
+    ]
+  },
+  {
+    "stage": "primary",
+    "subject": "语文",
+    "code": "P-CHN-02",
+    "name": "阅读与习作",
+    "children": [
+      {"code": "P-CHN-02-01", "name": "记叙文阅读理解"},
+      {"code": "P-CHN-02-02", "name": "看图写话与命题作文"}
+    ]
+  },
+  {
+    "stage": "primary",
+    "subject": "英语",
+    "code": "P-ENG-01",
+    "name": "词汇与基础句型",
+    "children": [
+      {"code": "P-ENG-01-01", "name": "核心词汇与自然拼读"},
+      {"code": "P-ENG-01-02", "name": "一般现在时与现在进行时"}
+    ]
+  },
+  {
+    "stage": "middle",
+    "subject": "数学",
+    "code": "M-MATH-01",
+    "name": "数与代数",
+    "children": [
+      {"code": "M-MATH-01-01", "name": "有理数与整式加减乘除"},
+      {"code": "M-MATH-01-02", "name": "一元一次与二元一次方程组"},
+      {"code": "M-MATH-01-03", "name": "一元二次方程与根的判别式"},
+      {"code": "M-MATH-01-04", "name": "一次函数与反比例函数"},
+      {"code": "M-MATH-01-05", "name": "二次函数配方法与最值"}
+    ]
+  },
+  {
+    "stage": "middle",
+    "subject": "数学",
+    "code": "M-MATH-02",
+    "name": "图形与几何",
+    "children": [
+      {"code": "M-MATH-02-01", "name": "全等三角形与辅助线构造"},
+      {"code": "M-MATH-02-02", "name": "等腰三角形与勾股定理"},
+      {"code": "M-MATH-02-03", "name": "平行四边形与特殊四边形"},
+      {"code": "M-MATH-02-04", "name": "相似三角形与锐角三角函数"},
+      {"code": "M-MATH-02-05", "name": "圆的性质与切线证明"}
+    ]
+  },
+  {
+    "stage": "middle",
+    "subject": "物理",
+    "code": "M-PHY-01",
+    "name": "力学",
+    "children": [
+      {"code": "M-PHY-01-01", "name": "受力分析与二力平衡"},
+      {"code": "M-PHY-01-02", "name": "压强、液体压强与浮力"},
+      {"code": "M-PHY-01-03", "name": "功、功率与机械效率"}
+    ]
+  },
+  {
+    "stage": "middle",
+    "subject": "物理",
+    "code": "M-PHY-02",
+    "name": "电学",
+    "children": [
+      {"code": "M-PHY-02-01", "name": "欧姆定律与动态电路分析"},
+      {"code": "M-PHY-02-02", "name": "电功、电功率与焦耳定律"}
+    ]
+  },
+  {
+    "stage": "middle",
+    "subject": "化学",
+    "code": "M-CHEM-01",
+    "name": "物质构成与化学方程式",
+    "children": [
+      {"code": "M-CHEM-01-01", "name": "化合价与化学方程式配平"},
+      {"code": "M-CHEM-01-02", "name": "酸碱盐性质与复分解反应"}
+    ]
+  },
+  {
+    "stage": "middle",
+    "subject": "英语",
+    "code": "M-ENG-01",
+    "name": "核心语法",
+    "children": [
+      {"code": "M-ENG-01-01", "name": "时态与被动语态"},
+      {"code": "M-ENG-01-02", "name": "宾语从句、状语从句与定语从句"}
+    ]
+  },
+  {
+    "stage": "middle",
+    "subject": "语文",
+    "code": "M-CHN-01",
+    "name": "文言文与现代文阅读",
+    "children": [
+      {"code": "M-CHN-01-01", "name": "文言实词虚词与句子翻译"},
+      {"code": "M-CHN-01-02", "name": "记叙文与说明文赏析"}
+    ]
+  },
+  {
+    "stage": "high",
+    "subject": "数学",
+    "code": "H-MATH-01",
+    "name": "函数与导数",
+    "children": [
+      {"code": "H-MATH-01-01", "name": "集合、不等式与基本初等函数"},
+      {"code": "H-MATH-01-02", "name": "三角函数与解三角形"},
+      {"code": "H-MATH-01-03", "name": "导数单调性、极值与零点问题"}
+    ]
+  },
+  {
+    "stage": "high",
+    "subject": "数学",
+    "code": "H-MATH-02",
+    "name": "几何与数列概率",
+    "children": [
+      {"code": "H-MATH-02-01", "name": "立体几何与空间向量"},
+      {"code": "H-MATH-02-02", "name": "圆锥曲线与韦达定理"},
+      {"code": "H-MATH-02-03", "name": "数列通项、求和与概率统计"}
+    ]
+  },
+  {
+    "stage": "high",
+    "subject": "物理",
+    "code": "H-PHY-01",
+    "name": "力学与电磁学",
+    "children": [
+      {"code": "H-PHY-01-01", "name": "牛顿运动定律与抛体圆周运动"},
+      {"code": "H-PHY-01-02", "name": "动能定理、动量守恒与机械能"},
+      {"code": "H-PHY-01-03", "name": "电场、磁场与电磁感应"}
+    ]
+  },
+  {
+    "stage": "high",
+    "subject": "化学",
+    "code": "H-CHEM-01",
+    "name": "化学原理与有机化学",
+    "children": [
+      {"code": "H-CHEM-01-01", "name": "氧化还原与离子反应"},
+      {"code": "H-CHEM-01-02", "name": "化学反应速率、平衡与电化学"},
+      {"code": "H-CHEM-01-03", "name": "有机官能团与同分异构体"}
+    ]
+  },
+  {
+    "stage": "high",
+    "subject": "英语",
+    "code": "H-ENG-01",
+    "name": "高考语法与读写",
+    "children": [
+      {"code": "H-ENG-01-01", "name": "非谓语动词与长难句分析"},
+      {"code": "H-ENG-01-02", "name": "完形填空、七选五与读后续写"}
+    ]
+  },
+  {
+    "stage": "high",
+    "subject": "语文",
+    "code": "H-CHN-01",
+    "name": "古诗文与论述文写作",
+    "children": [
+      {"code": "H-CHN-01-01", "name": "文言文断句、翻译与古诗词鉴赏"},
+      {"code": "H-CHN-01-02", "name": "信息类文本阅读与议论文立意"}
+    ]
+  }
+]

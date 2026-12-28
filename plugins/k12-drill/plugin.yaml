@@ -1,0 +1,14 @@
+name: k12-drill
+display_name: "K12 举一反三与按步批改引擎"
+version: 0.1.0
+description: "面向全国小初高全学科的变式出题、答案验算校验与主观题按步批改引擎。"
+author: Student Workbench
+model: auto
+depends_on:
+  - tool:html_render@^1.0
+skills:
+  - id: skill:k12_generate_variants
+    file: ./skills/generate_variants.py
+  - id: skill:k12_grade_subjective
+    file: ./skills/grade_subjective.py
+tools: []
