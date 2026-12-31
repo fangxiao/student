@@ -7,6 +7,7 @@ import { SubjectEditionsPicker } from "@/components/SubjectEditionsPicker";
 import { resolveActiveSubject, saveActiveSubject } from "@/lib/active-subject";
 import {
   ApiError,
+  claimDailyCheckin,
   getPointsBalance,
   getPointsLedger,
   getTodayDashboard,
@@ -57,6 +58,7 @@ export default function MePage() {
   const [ledger, setLedger] = useState<PointsLedgerItem[]>([]);
   const [showLedger, setShowLedger] = useState(false);
   const [redeeming, setRedeeming] = useState(false);
+  const [checkingIn, setCheckingIn] = useState(false);
   const [pointsMsg, setPointsMsg] = useState<string | null>(null);
 
   useEffect(() => {
@@ -107,6 +109,30 @@ export default function MePage() {
           setLedger(rows);
         })
         .catch(() => {});
+    }
+  }
+
+  async function handleDailyCheckin() {
+    if (checkingIn) return;
+    setCheckingIn(true);
+    setPointsMsg(null);
+    try {
+      const res = await claimDailyCheckin();
+      if (res.already_claimed) {
+        setPointsMsg("今日已领取过每日签到积分，明天再来吧！");
+      } else {
+        setPointsMsg(`🎉 签到成功！+${res.bonus || res.daily_checkin_bonus || 100} 积分已到账。`);
+      }
+      getPointsBalance().then(setPoints).catch(() => {});
+      if (showLedger) {
+        getPointsLedger(20, true)
+          .then((r) => setLedger(Array.isArray(r) ? r : r.items || []))
+          .catch(() => {});
+      }
+    } catch (err) {
+      setPointsMsg(err instanceof ApiError ? err.message : "签到失败，请稍后重试");
+    } finally {
+      setCheckingIn(false);
     }
   }
 
@@ -394,7 +420,19 @@ export default function MePage() {
                 在「奇幻算术塔」闯关赚取积分，每 50 积分可兑换今日 +1 次额外 AI 额度。
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              <button
+                type="button"
+                disabled={checkingIn || !points || Boolean(points.daily_checkin_claimed)}
+                onClick={handleDailyCheckin}
+                className="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 disabled:opacity-60 text-emerald-700 text-xs font-semibold"
+              >
+                {points?.daily_checkin_claimed
+                  ? "✓ 今日已签到"
+                  : checkingIn
+                    ? "签到中..."
+                    : `📅 签到 +${points?.daily_checkin_bonus || 100} 分`}
+              </button>
               <button
                 type="button"
                 onClick={handleToggleLedger}
@@ -468,9 +506,13 @@ export default function MePage() {
                     <span className="text-slate-700">
                       {item.event_type === "arcade_clear"
                         ? "🎮 奇幻算术塔通关奖励"
-                        : item.reward_type === "extra_ai_quota"
-                          ? "⚡ 兑换今日 AI 额度"
-                          : item.event_type || item.reward_type || "积分变动"}
+                        : item.event_type === "welcome_bonus"
+                          ? "🎁 新用户注册礼"
+                          : item.event_type === "daily_checkin"
+                            ? "📅 每日登录签到"
+                            : item.reward_type === "extra_ai_quota"
+                              ? "⚡ 兑换今日 AI 额度"
+                              : item.event_type || item.reward_type || "积分变动"}
                     </span>
                     <span
                       className={`font-bold ${

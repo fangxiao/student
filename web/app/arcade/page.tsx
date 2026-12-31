@@ -6,6 +6,7 @@ import { AppShell } from "@/components/AppShell";
 import {
   ApiError,
   claimArcadeReward,
+  claimDailyCheckin,
   createMemoryCard,
   getCachedTodayDashboard,
   getPointsBalance,
@@ -64,6 +65,7 @@ export default function ArcadePage() {
   const [points, setPoints] = useState<PointsBalance | null>(null);
   const [rewardStatus, setRewardStatus] = useState<string | null>(null);
   const [redeeming, setRedeeming] = useState(false);
+  const [checkingIn, setCheckingIn] = useState(false);
 
   useEffect(() => {
     const cached = getCachedTodayDashboard();
@@ -319,7 +321,33 @@ export default function ArcadePage() {
           <div className="text-xs text-slate-500">
             独立游乐场 · 通关赚墨枢积分，兑换额外 AI 额度
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
+            {points && !points.daily_checkin_claimed && (
+              <button
+                type="button"
+                disabled={checkingIn}
+                onClick={async () => {
+                  setCheckingIn(true);
+                  try {
+                    const res = await claimDailyCheckin();
+                    setFeedback({
+                      type: "hint",
+                      text: res.already_claimed
+                        ? "今日已完成签到，明天再来领 100 积分！"
+                        : `🎁 每日签到成功！+${res.bonus || res.daily_checkin_bonus || 100} 积分已到账！`,
+                    });
+                    getPointsBalance().then(setPoints).catch(() => {});
+                  } catch {
+                    // ignore
+                  } finally {
+                    setCheckingIn(false);
+                  }
+                }}
+                className="px-3 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-bold text-emerald-700"
+              >
+                {checkingIn ? "签到中..." : `📅 签到 +${points.daily_checkin_bonus || 100}`}
+              </button>
+            )}
             {points && (
               <span className="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800">
                 ⭐ {points.balance} 积分

@@ -1029,6 +1029,8 @@ export interface PointsBalance {
   today_earn_limit: number;
   today_redeemed: number;
   today_redeem_limit: number;
+  daily_checkin_bonus?: number;
+  daily_checkin_claimed?: boolean;
 }
 
 export interface PointsLedgerItem {
@@ -1045,6 +1047,15 @@ export interface PointsLedgerItem {
 
 export const getPointsBalance = () =>
   apiFetch<PointsBalance>("/api/points/balance");
+
+export const claimDailyCheckin = () =>
+  apiFetch<{
+    balance: number;
+    bonus?: number;
+    daily_checkin_bonus?: number;
+    already_claimed?: boolean;
+    daily_checkin_claimed?: boolean;
+  }>("/api/points/daily-checkin", { method: "POST" });
 
 export const getPointsLedger = (limit = 20, appOnly = true) =>
   apiFetch<PointsLedgerItem[] | { items?: PointsLedgerItem[] }>(

@@ -95,6 +95,30 @@ async def get_points_balance(
     return resp.json()
 
 
+@router.post("/points/daily-checkin")
+async def claim_daily_checkin(
+    user: Annotated[CurrentUser, Depends(get_current_user)],
+) -> dict:
+    """每日登录签到领取 +100 积分（全生态每天限领 1 次，幂等防重）。"""
+    try:
+        resp = await platform_client.points_request(
+            "POST",
+            "/api/points/daily-checkin",
+            user.access_token,
+            end_user_id=user.user_id,
+        )
+    except httpx.HTTPError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "points_unavailable", "message": f"积分服务暂不可用：{exc}"},
+        ) from exc
+
+    if resp.status_code >= 400:
+        code, msg = _extract_upstream_error(resp, "checkin_failed", "每日签到失败")
+        raise HTTPException(status_code=resp.status_code, detail={"code": code, "message": msg})
+    return resp.json()
+
+
 @router.get("/points/ledger")
 async def get_points_ledger(
     user: Annotated[CurrentUser, Depends(get_current_user)],
