@@ -30,6 +30,7 @@ from app.routers import (
     files,
     mistakes,
     plans,
+    points,
     practice,
     profile,
     snap,
@@ -157,6 +158,7 @@ app.include_router(essays.router, prefix="/api")
 app.include_router(exams.router, prefix="/api")
 app.include_router(practice.router, prefix="/api")
 app.include_router(plans.router, prefix="/api")
+app.include_router(points.router, prefix="/api")
 
 
 @app.exception_handler(HTTPException)

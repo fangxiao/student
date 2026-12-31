@@ -360,5 +360,28 @@ class PlatformClient:
                 return kb_id.strip()
         return None
 
+    async def points_request(
+        self,
+        method: str,
+        path: str,
+        token: str,
+        *,
+        end_user_id: str,
+        json_body: dict[str, Any] | None = None,
+    ) -> httpx.Response:
+        """代理墨枢统一积分账本接口（/api/points/*），透传 JWT + X-App-Id: student + X-End-User-Id。"""
+        headers = {
+            "Accept": "application/json",
+            "Authorization": f"Bearer {token}",
+            "X-App-Id": APP_ID,
+            "X-End-User-Id": str(end_user_id),
+        }
+        req_id = current_request_id.get()
+        if req_id:
+            headers["X-Request-Id"] = req_id
+        timeout = httpx.Timeout(connect=5.0, read=15.0, write=5.0, pool=5.0)
+        async with httpx.AsyncClient(base_url=self.base_url, timeout=timeout) as client:
+            return await client.request(method, path, headers=headers, json=json_body)
+
 
 platform_client = PlatformClient()

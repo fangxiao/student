@@ -1020,3 +1020,69 @@ export interface LearningInsights {
 
 export const getLearningInsights = (days = 14) =>
   apiFetch<LearningInsights>(`/api/dashboard/insights?days=${days}`);
+
+export interface PointsBalance {
+  app_id?: string;
+  balance: number;
+  lifetime_earned?: number;
+  today_earned: number;
+  today_earn_limit: number;
+  today_redeemed: number;
+  today_redeem_limit: number;
+}
+
+export interface PointsLedgerItem {
+  id?: string;
+  app_id?: string;
+  direction?: string;
+  event_type?: string;
+  reward_type?: string;
+  amount: number;
+  balance_after?: number;
+  created_at?: string;
+  meta?: Record<string, unknown>;
+}
+
+export const getPointsBalance = () =>
+  apiFetch<PointsBalance>("/api/points/balance");
+
+export const getPointsLedger = (limit = 20, appOnly = true) =>
+  apiFetch<PointsLedgerItem[] | { items?: PointsLedgerItem[] }>(
+    `/api/points/ledger?limit=${limit}&app_only=${appOnly ? "true" : "false"}`
+  );
+
+export const claimArcadeReward = (payload: {
+  run_id: string;
+  game?: "math_tower";
+  grade: number;
+  level: number;
+  stars: number;
+  used_hint: boolean;
+}) =>
+  apiFetch<{ amount: number; balance?: number; idempotent?: boolean }>(
+    "/api/arcade/reward",
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }
+  );
+
+export const redeemExtraQuota = (payload?: {
+  quantity?: number;
+  source?: string;
+  idempotency_key?: string;
+}) =>
+  apiFetch<{
+    redeemed: number;
+    cost: number;
+    idempotent: boolean;
+    balance?: number | null;
+    quota: QuotaInfo;
+  }>("/api/profile/redeem-quota", {
+    method: "POST",
+    body: JSON.stringify({
+      quantity: payload?.quantity ?? 1,
+      source: payload?.source ?? "arcade_result",
+      idempotency_key: payload?.idempotency_key,
+    }),
+  });

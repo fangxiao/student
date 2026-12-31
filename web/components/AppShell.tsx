@@ -206,6 +206,17 @@ export function AppShell({
         {/* 底部极简「我的」入口（档案/年级/学科/额度/退出全部收口到 /me） */}
         <div className="mt-4 pt-3 border-t border-slate-100 space-y-1">
           <Link
+            href="/arcade"
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition ${
+              pathname === "/arcade"
+                ? "bg-brand-50 text-brand-600 font-semibold"
+                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            }`}
+          >
+            <span>🎮</span>
+            <span>趣味闯关</span>
+          </Link>
+          <Link
             href="/insights"
             className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition ${
               pathname === "/insights"

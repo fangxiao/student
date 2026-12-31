@@ -26,6 +26,7 @@ async def get_or_create_quota(session: AsyncSession, platform_user_id: str) -> U
         await session.flush()
     elif quota.reset_date < today:
         quota.daily_ai_used = 0
+        quota.daily_ai_limit = settings.default_daily_ai_limit
         quota.reset_date = today
         await session.flush()
     return quota
