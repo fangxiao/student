@@ -36,6 +36,7 @@ from app.routers import (
     snap,
 )
 from app.services.observability import build_ops_summary, runtime_metrics
+from app.services.quota import current_points_balance, current_points_charged
 from app.services.seed import seed_knowledge_nodes
 
 logger = logging.getLogger(__name__)
@@ -71,6 +72,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-Request-Id", "X-Points-Charged", "X-Points-Balance"],
 )
 
 
@@ -79,6 +81,8 @@ async def observability_middleware(request: Request, call_next):
     req_id = (request.headers.get("X-Request-Id") or "").strip() or f"stu-{uuid.uuid4().hex[:12]}"
     ctx_token = current_request_id.set(req_id)
     user_ctx_token = current_end_user_id.set("")
+    pts_tok = current_points_charged.set(0)
+    bal_tok = current_points_balance.set(None)
     t0 = time.monotonic()
     try:
         response = await call_next(request)
@@ -99,9 +103,18 @@ async def observability_middleware(request: Request, call_next):
             elapsed_ms,
         )
         raise
+    else:
+        charged = current_points_charged.get()
+        bal = current_points_balance.get()
+        if charged > 0:
+            response.headers["X-Points-Charged"] = str(charged)
+            if bal is not None:
+                response.headers["X-Points-Balance"] = str(bal)
     finally:
         current_request_id.reset(ctx_token)
         current_end_user_id.reset(user_ctx_token)
+        current_points_charged.reset(pts_tok)
+        current_points_balance.reset(bal_tok)
 
     response.headers["X-Request-Id"] = req_id
     elapsed_ms = int((time.monotonic() - t0) * 1000)

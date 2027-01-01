@@ -378,6 +378,20 @@ export async function apiFetch<T>(
     credentials: "include",
   });
 
+  if (typeof window !== "undefined") {
+    const chargedRaw = res.headers.get("X-Points-Charged");
+    const charged = chargedRaw ? Number(chargedRaw) : 0;
+    if (Number.isFinite(charged) && charged > 0) {
+      const balRaw = res.headers.get("X-Points-Balance");
+      const balance = balRaw !== null && balRaw !== "" ? Number(balRaw) : null;
+      window.dispatchEvent(
+        new CustomEvent("zhixing:points-charged", {
+          detail: { charged, balance: balance !== null && Number.isFinite(balance) ? balance : null },
+        })
+      );
+    }
+  }
+
   if (res.status === 401 && retryOn401) {
     const refreshed = await tryRefreshToken();
     if (refreshed) {

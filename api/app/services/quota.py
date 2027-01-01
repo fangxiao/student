@@ -1,5 +1,6 @@
 """每日 AI 额度检查、墨枢统一积分扣费与审计留痕服务。"""
 
+import contextvars
 import logging
 import uuid
 from datetime import date
@@ -14,6 +15,13 @@ from app.core.platform_client import platform_client
 from app.models.tables import UsageLog, UserQuota
 
 logger = logging.getLogger(__name__)
+
+current_points_charged: contextvars.ContextVar[int] = contextvars.ContextVar(
+    "current_points_charged", default=0
+)
+current_points_balance: contextvars.ContextVar[int | None] = contextvars.ContextVar(
+    "current_points_balance", default=None
+)
 
 # 按 AI 能力档位锚定的积分单价（与平台讨论口径一致）
 def get_points_cost_for_action(action: str) -> int:
@@ -75,7 +83,15 @@ async def _deduct_platform_points(
         logger.warning("Points deduct unavailable for action=%s: %s", action, exc)
         return
 
-    if resp.status_code == 400:
+    if resp.status_code == 200:
+        current_points_charged.set(cost)
+        try:
+            body = resp.json()
+            if isinstance(body, dict) and isinstance(body.get("balance"), (int, float)):
+                current_points_balance.set(int(body["balance"]))
+        except Exception:
+            pass
+    elif resp.status_code == 400:
         code = "points_error"
         try:
             body = resp.json()

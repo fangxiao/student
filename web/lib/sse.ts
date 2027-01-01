@@ -64,6 +64,20 @@ export async function streamSnapExplain(
     throw new ApiError(res.status, code, message);
   }
 
+  if (typeof window !== "undefined") {
+    const chargedRaw = res.headers.get("X-Points-Charged");
+    const charged = chargedRaw ? Number(chargedRaw) : 0;
+    if (Number.isFinite(charged) && charged > 0) {
+      const balRaw = res.headers.get("X-Points-Balance");
+      const balance = balRaw !== null && balRaw !== "" ? Number(balRaw) : null;
+      window.dispatchEvent(
+        new CustomEvent("zhixing:points-charged", {
+          detail: { charged, balance: balance !== null && Number.isFinite(balance) ? balance : null },
+        })
+      );
+    }
+  }
+
   const reader = res.body?.getReader();
   if (!reader) {
     handlers.onError?.("当前浏览器不支持流式响应");
