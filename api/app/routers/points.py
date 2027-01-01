@@ -28,7 +28,17 @@ REDEEM_COST_PER_QUOTA = 50
 
 class ArcadeRewardPayload(BaseModel):
     run_id: str = Field(..., min_length=4, max_length=80)
-    game: Literal["math_tower"] = "math_tower"
+    game: Literal[
+        "math_tower",
+        "hanzi_builder",
+        "word_builder",
+        "circuit_keeper",
+        "atom_balancer",
+        "gene_garden",
+        "history_order",
+        "climate_detective",
+        "law_court",
+    ] = "math_tower"
     grade: int = Field(default=3, ge=1, le=6)
     level: int = Field(default=3, ge=1, le=10)
     stars: int = Field(default=1, ge=1, le=3)
@@ -115,6 +125,30 @@ async def claim_daily_checkin(
 
     if resp.status_code >= 400:
         code, msg = _extract_upstream_error(resp, "checkin_failed", "每日签到失败")
+        raise HTTPException(status_code=resp.status_code, detail={"code": code, "message": msg})
+    return resp.json()
+
+
+@router.get("/points/tasks")
+async def get_points_tasks(
+    user: Annotated[CurrentUser, Depends(get_current_user)],
+) -> list | dict:
+    """拉取当前应用的赚积分任务面板（由墨枢 app_configs.points_tasks 热配置驱动）。"""
+    try:
+        resp = await platform_client.points_request(
+            "GET",
+            "/api/points/tasks",
+            user.access_token,
+            end_user_id=user.user_id,
+        )
+    except httpx.HTTPError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "points_unavailable", "message": f"任务服务暂不可用：{exc}"},
+        ) from exc
+
+    if resp.status_code >= 400:
+        code, msg = _extract_upstream_error(resp, "points_tasks_error", "获取赚积分任务失败")
         raise HTTPException(status_code=resp.status_code, detail={"code": code, "message": msg})
     return resp.json()
 

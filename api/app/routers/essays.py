@@ -218,6 +218,7 @@ async def grade_essay(
         user.user_id,
         action=f"essay_grade_{payload.subject}",
         student_profile_id=profile.id,
+        access_token=user.access_token,
     )
 
     max_score = payload.max_score or (20 if payload.subject == "英语" else 50)

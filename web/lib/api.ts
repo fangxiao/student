@@ -1057,14 +1057,41 @@ export const claimDailyCheckin = () =>
     daily_checkin_claimed?: boolean;
   }>("/api/points/daily-checkin", { method: "POST" });
 
+export interface PointsTaskItem {
+  event_type: string;
+  title: string;
+  description?: string;
+  reward: number;
+  daily_limit?: number;
+  done_count?: number;
+  completed?: boolean;
+  target_path?: string;
+}
+
+export const getPointsTasks = () =>
+  apiFetch<PointsTaskItem[] | { tasks?: PointsTaskItem[]; items?: PointsTaskItem[] }>(
+    "/api/points/tasks"
+  );
+
 export const getPointsLedger = (limit = 20, appOnly = true) =>
   apiFetch<PointsLedgerItem[] | { items?: PointsLedgerItem[] }>(
     `/api/points/ledger?limit=${limit}&app_only=${appOnly ? "true" : "false"}`
   );
 
+export type ArcadeGameId =
+  | "math_tower"
+  | "hanzi_builder"
+  | "word_builder"
+  | "circuit_keeper"
+  | "atom_balancer"
+  | "gene_garden"
+  | "history_order"
+  | "climate_detective"
+  | "law_court";
+
 export const claimArcadeReward = (payload: {
   run_id: string;
-  game?: "math_tower";
+  game?: ArcadeGameId;
   grade: number;
   level: number;
   stars: number;

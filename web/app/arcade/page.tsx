@@ -3,6 +3,22 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
+import { HanziGame } from "@/components/arcade/HanziGame";
+import {
+  ClimateDetectiveGame,
+  HistoryOrderGame,
+  LawCourtGame,
+} from "@/components/arcade/HumanitiesGames";
+import {
+  AtomBalancerGame,
+  CircuitGame,
+  GeneGardenGame,
+} from "@/components/arcade/StemGames";
+import { MeteorDefenseGame } from "@/components/arcade/MeteorDefenseGame";
+import { PaperPlaneGame } from "@/components/arcade/PaperPlaneGame";
+import { PoemLanternGame } from "@/components/arcade/PoemLanternGame";
+import { WordBubbleGame } from "@/components/arcade/WordBubbleGame";
+import { WordGame } from "@/components/arcade/WordGame";
 import {
   ApiError,
   claimArcadeReward,
@@ -12,7 +28,6 @@ import {
   getPointsBalance,
   getTodayDashboard,
   getToken,
-  redeemExtraQuota,
   type PointsBalance,
   type TodaySummary,
 } from "@/lib/api";
@@ -35,8 +50,158 @@ interface ExprToken {
 }
 
 type Phase = "lobby" | "playing" | "victory";
+type SelectedGame =
+  | "hub"
+  | "meteor"
+  | "plane"
+  | "lantern"
+  | "bubble"
+  | "math"
+  | "hanzi"
+  | "word"
+  | "circuit"
+  | "atom"
+  | "gene"
+  | "history"
+  | "climate"
+  | "law";
+type CategoryFilter = "all" | "core" | "stem" | "humanities";
+
+const GAME_CARDS: Array<{
+  id: Exclude<SelectedGame, "hub">;
+  subject: string;
+  category: Exclude<CategoryFilter, "all">;
+  icon: string;
+  title: string;
+  desc: string;
+  action: string;
+  badgeCls: string;
+  borderCls: string;
+  iconBgCls: string;
+  actionCls: string;
+}> = [
+  {
+    id: "math",
+    subject: "数学",
+    category: "core",
+    icon: "🧮",
+    title: "奇幻算术塔",
+    desc: "用魔法数字卡凑出怪物护盾数字，破盾暴击爬上塔顶（小学 1–6 年级自适应）。",
+    action: "开始闯关 →",
+    badgeCls: "bg-indigo-50 text-indigo-700",
+    borderCls: "border-indigo-200 hover:border-indigo-500",
+    iconBgCls: "bg-indigo-50",
+    actionCls: "text-indigo-600",
+  },
+  {
+    id: "hanzi",
+    subject: "语文",
+    category: "core",
+    icon: "📜",
+    title: "拼出个字",
+    desc: "选「形旁」表意、选「声旁」表音，亲手合成形声汉字（借鉴 Game-Anything）。",
+    action: "开始造字 →",
+    badgeCls: "bg-amber-50 text-amber-800",
+    borderCls: "border-amber-200 hover:border-amber-500",
+    iconBgCls: "bg-amber-50",
+    actionCls: "text-amber-700",
+  },
+  {
+    id: "word",
+    subject: "英语",
+    category: "core",
+    icon: "🔤",
+    title: "单词炼金坊",
+    desc: "听标准发音、看例句线索，点选字母砖块拼出完整高频单词。",
+    action: "开始拼词 →",
+    badgeCls: "bg-emerald-50 text-emerald-700",
+    borderCls: "border-emerald-200 hover:border-emerald-500",
+    iconBgCls: "bg-emerald-50",
+    actionCls: "text-emerald-700",
+  },
+  {
+    id: "circuit",
+    subject: "物理",
+    category: "stem",
+    icon: "⚡",
+    title: "点亮小镇",
+    desc: "切换串并联与单灯接线，用欧姆定律算准电流，撑过高峰不烧保险丝。",
+    action: "开始接线 →",
+    badgeCls: "bg-sky-50 text-sky-700",
+    borderCls: "border-sky-200 hover:border-sky-500",
+    iconBgCls: "bg-sky-50",
+    actionCls: "text-sky-700",
+  },
+  {
+    id: "atom",
+    subject: "化学",
+    category: "stem",
+    icon: "🧪",
+    title: "一个原子都不浪费",
+    desc: "调节化学计量数，让反应前后每种元素的原子总数严丝合缝。",
+    action: "开始配平 →",
+    badgeCls: "bg-violet-50 text-violet-700",
+    borderCls: "border-violet-200 hover:border-violet-500",
+    iconBgCls: "bg-violet-50",
+    actionCls: "text-violet-700",
+  },
+  {
+    id: "gene",
+    subject: "生物",
+    category: "stem",
+    icon: "🧬",
+    title: "开什么花",
+    desc: "选亲本基因型杂交，看 2×2 棋盘法预测紫花/白花比例，交付花店订单。",
+    action: "开始育种 →",
+    badgeCls: "bg-fuchsia-50 text-fuchsia-700",
+    borderCls: "border-fuchsia-200 hover:border-fuchsia-500",
+    iconBgCls: "bg-fuchsia-50",
+    actionCls: "text-fuchsia-700",
+  },
+  {
+    id: "history",
+    subject: "历史",
+    category: "humanities",
+    icon: "🏛️",
+    title: "时空秩序官",
+    desc: "把打乱的重大历史事件按从早到晚依次排列，修复秦汉、隋唐与近代时间线。",
+    action: "修复时空 →",
+    badgeCls: "bg-orange-50 text-orange-800",
+    borderCls: "border-orange-200 hover:border-orange-500",
+    iconBgCls: "bg-orange-50",
+    actionCls: "text-orange-700",
+  },
+  {
+    id: "climate",
+    subject: "地理",
+    category: "humanities",
+    icon: "🌍",
+    title: "气候侦探",
+    desc: "读懂气温、降水与物产线索，推断世界典型气候带（如雨热不同期）。",
+    action: "开始推理 →",
+    badgeCls: "bg-cyan-50 text-cyan-800",
+    borderCls: "border-cyan-200 hover:border-cyan-500",
+    iconBgCls: "bg-cyan-50",
+    actionCls: "text-cyan-700",
+  },
+  {
+    id: "law",
+    subject: "政治/道法",
+    category: "humanities",
+    icon: "⚖️",
+    title: "法治辩论庭",
+    desc: "审理网购维权、隐私保护、交规与宪法小案例，做出合法合规判决。",
+    action: "开始审案 →",
+    badgeCls: "bg-rose-50 text-rose-700",
+    borderCls: "border-rose-200 hover:border-rose-500",
+    iconBgCls: "bg-rose-50",
+    actionCls: "text-rose-700",
+  },
+];
 
 export default function ArcadePage() {
+  const [selectedGame, setSelectedGame] = useState<SelectedGame>("hub");
+  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("all");
   const [summary, setSummary] = useState<TodaySummary | null>(null);
   const [grade, setGrade] = useState<number>(3);
   const [muted, setMuted] = useState(false);
@@ -64,7 +229,6 @@ export default function ArcadePage() {
   const [usedHintInRun, setUsedHintInRun] = useState(false);
   const [points, setPoints] = useState<PointsBalance | null>(null);
   const [rewardStatus, setRewardStatus] = useState<string | null>(null);
-  const [redeeming, setRedeeming] = useState(false);
   const [checkingIn, setCheckingIn] = useState(false);
 
   useEffect(() => {
@@ -290,21 +454,6 @@ export default function ArcadePage() {
     }
   }
 
-  async function handleRedeemQuota() {
-    if (redeeming) return;
-    setRedeeming(true);
-    try {
-      const res = await redeemExtraQuota({ quantity: 1, source: "arcade_result" });
-      setRewardStatus(`✅ 兑换成功！今日 AI 额度 +${res.redeemed}（当前剩余 ${res.quota.remaining} 次）`);
-      setSummary((prev) => (prev ? { ...prev, quota: res.quota } : prev));
-      getPointsBalance().then(setPoints).catch(() => {});
-    } catch (err) {
-      setRewardStatus(err instanceof ApiError ? err.message : "兑换失败，请稍后重试");
-    } finally {
-      setRedeeming(false);
-    }
-  }
-
   const stars = mistakesCount === 0 ? 3 : mistakesCount <= 2 ? 2 : 1;
 
   return (
@@ -319,7 +468,7 @@ export default function ArcadePage() {
         {/* 顶栏音效与说明 */}
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="text-xs text-slate-500">
-            独立游乐场 · 通关赚墨枢积分，兑换额外 AI 额度
+            独立游乐场 · 通关赚取墨枢统一积分，全生态通用
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             {points && !points.daily_checkin_claimed && (
@@ -363,7 +512,222 @@ export default function ArcadePage() {
           </div>
         </div>
 
-        {phase === "lobby" && (
+        {selectedGame === "meteor" ? (
+          <MeteorDefenseGame
+            muted={muted}
+            onBack={() => setSelectedGame("hub")}
+            onPointsUpdated={() => getPointsBalance().then(setPoints).catch(() => {})}
+          />
+        ) : selectedGame === "plane" ? (
+          <PaperPlaneGame
+            muted={muted}
+            onBack={() => setSelectedGame("hub")}
+            onPointsUpdated={() => getPointsBalance().then(setPoints).catch(() => {})}
+          />
+        ) : selectedGame === "lantern" ? (
+          <PoemLanternGame
+            muted={muted}
+            onBack={() => setSelectedGame("hub")}
+            onPointsUpdated={() => getPointsBalance().then(setPoints).catch(() => {})}
+          />
+        ) : selectedGame === "bubble" ? (
+          <WordBubbleGame
+            muted={muted}
+            onBack={() => setSelectedGame("hub")}
+            onPointsUpdated={() => getPointsBalance().then(setPoints).catch(() => {})}
+          />
+        ) : selectedGame === "hanzi" ? (
+          <HanziGame
+            muted={muted}
+            onBack={() => setSelectedGame("hub")}
+            onPointsUpdated={() => getPointsBalance().then(setPoints).catch(() => {})}
+          />
+        ) : selectedGame === "word" ? (
+          <WordGame
+            muted={muted}
+            onBack={() => setSelectedGame("hub")}
+            onPointsUpdated={() => getPointsBalance().then(setPoints).catch(() => {})}
+          />
+        ) : selectedGame === "circuit" ? (
+          <CircuitGame
+            muted={muted}
+            onBack={() => setSelectedGame("hub")}
+            onPointsUpdated={() => getPointsBalance().then(setPoints).catch(() => {})}
+          />
+        ) : selectedGame === "atom" ? (
+          <AtomBalancerGame
+            muted={muted}
+            onBack={() => setSelectedGame("hub")}
+            onPointsUpdated={() => getPointsBalance().then(setPoints).catch(() => {})}
+          />
+        ) : selectedGame === "gene" ? (
+          <GeneGardenGame
+            muted={muted}
+            onBack={() => setSelectedGame("hub")}
+            onPointsUpdated={() => getPointsBalance().then(setPoints).catch(() => {})}
+          />
+        ) : selectedGame === "history" ? (
+          <HistoryOrderGame
+            muted={muted}
+            onBack={() => setSelectedGame("hub")}
+            onPointsUpdated={() => getPointsBalance().then(setPoints).catch(() => {})}
+          />
+        ) : selectedGame === "climate" ? (
+          <ClimateDetectiveGame
+            muted={muted}
+            onBack={() => setSelectedGame("hub")}
+            onPointsUpdated={() => getPointsBalance().then(setPoints).catch(() => {})}
+          />
+        ) : selectedGame === "law" ? (
+          <LawCourtGame
+            muted={muted}
+            onBack={() => setSelectedGame("hub")}
+            onPointsUpdated={() => getPointsBalance().then(setPoints).catch(() => {})}
+          />
+        ) : selectedGame === "hub" ? (
+          <div className="space-y-4">
+            {/* 主打真游戏双王牌：60fps Canvas 街机 + 物理弹射 */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-purple-950 text-white rounded-3xl p-5 shadow-xl border border-indigo-500/30 flex flex-col justify-between gap-4">
+                <div className="space-y-2">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-300 text-[11px] font-bold">
+                    🔥 60fps 数学街机
+                  </div>
+                  <h2 className="text-xl md:text-2xl font-extrabold">🚀 数字陨石防卫战</h2>
+                  <p className="text-xs text-indigo-100/85 leading-relaxed">
+                    支持<strong>小学基础/进阶/初中挑战</strong> + 历史最高分纪录 + 冰冻/雷暴清屏大招 + 键盘{" "}
+                    <strong className="text-amber-300">1/2/3/4</strong> 连发。
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedGame("meteor")}
+                  className="w-full py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm shadow-lg transition active:scale-95"
+                >
+                  🔥 立即开战
+                </button>
+              </div>
+
+              <div className="bg-gradient-to-br from-sky-700 via-blue-800 to-indigo-900 text-white rounded-3xl p-5 shadow-xl border border-sky-300/30 flex flex-col justify-between gap-4">
+                <div className="space-y-2">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-300/20 border border-sky-200/40 text-sky-200 text-[11px] font-bold">
+                    ✨ 60fps 物理弹射
+                  </div>
+                  <h2 className="text-xl md:text-2xl font-extrabold">✈️ 山谷纸飞机</h2>
+                  <p className="text-xs text-sky-100/90 leading-relaxed">
+                    拖拽蓄力发射！真实<strong>重力 + 逆风/顺风 + 上升热气流</strong>，吃掉金羽毛飞进热气球吊篮。
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedGame("plane")}
+                  className="w-full py-3 rounded-2xl bg-sky-300 hover:bg-sky-200 text-slate-950 font-extrabold text-sm shadow-lg transition active:scale-95"
+                >
+                  🛫 起飞挑战
+                </button>
+              </div>
+
+              <div className="bg-gradient-to-br from-amber-900 via-orange-900 to-rose-950 text-white rounded-3xl p-5 shadow-xl border border-amber-400/30 flex flex-col justify-between gap-4">
+                <div className="space-y-2">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-300/20 border border-amber-200/40 text-amber-200 text-[11px] font-bold">
+                    🏮 NEW · 60fps 语文街机
+                  </div>
+                  <h2 className="text-xl md:text-2xl font-extrabold">🏮 诗词灯笼雨</h2>
+                  <p className="text-xs text-amber-100/90 leading-relaxed">
+                    孔明灯载着汉字缓缓升空！在它飘走前点亮正确诗句字灯，绽放金色烟花。
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedGame("lantern")}
+                  className="w-full py-3 rounded-2xl bg-amber-300 hover:bg-amber-200 text-slate-950 font-extrabold text-sm shadow-lg transition active:scale-95"
+                >
+                  🏮 点灯开场
+                </button>
+              </div>
+
+              <div className="bg-gradient-to-br from-cyan-800 via-teal-800 to-slate-900 text-white rounded-3xl p-5 shadow-xl border border-cyan-300/30 flex flex-col justify-between gap-4">
+                <div className="space-y-2">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-300/20 border border-cyan-200/40 text-cyan-200 text-[11px] font-bold">
+                    🫧 NEW · 60fps 英语街机
+                  </div>
+                  <h2 className="text-xl md:text-2xl font-extrabold">🫧 单词泡泡突围</h2>
+                  <p className="text-xs text-cyan-100/90 leading-relaxed">
+                    听标准发音、倒计时戳破漂浮的字母泡泡！连续爆破拼出完整单词。
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedGame("bubble")}
+                  className="w-full py-3 rounded-2xl bg-cyan-300 hover:bg-cyan-200 text-slate-950 font-extrabold text-sm shadow-lg transition active:scale-95"
+                >
+                  🫧 开始戳泡泡
+                </button>
+              </div>
+            </div>
+
+            <div className="bg-gradient-to-br from-indigo-600 via-brand-600 to-purple-600 text-white rounded-3xl p-5 shadow-md flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div>
+                <div className="text-xs font-semibold text-white/80 tracking-wider uppercase">
+                  Zhixing Arcade · 全科 9 款互动闯关
+                </div>
+                <h3 className="text-lg font-extrabold mt-0.5">更多学科小游戏</h3>
+              </div>
+              <div className="inline-flex rounded-xl bg-white/15 p-1 text-xs shrink-0 flex-wrap">
+                {([
+                  { id: "all", label: "全部 9 科" },
+                  { id: "core", label: "语数外" },
+                  { id: "stem", label: "理化生" },
+                  { id: "humanities", label: "史地政" },
+                ] as const).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setCategoryFilter(tab.id)}
+                    className={`px-2.5 py-1 rounded-lg font-semibold transition ${
+                      categoryFilter === tab.id
+                        ? "bg-white text-indigo-700"
+                        : "text-white/90 hover:bg-white/10"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {GAME_CARDS.filter((g) => categoryFilter === "all" || g.category === categoryFilter).map(
+                (card) => (
+                  <button
+                    key={card.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedGame(card.id);
+                      if (card.id === "math") setPhase("lobby");
+                    }}
+                    className={`text-left bg-white border-2 ${card.borderCls} rounded-2xl p-5 space-y-2.5 transition hover:-translate-y-0.5 hover:shadow-md`}
+                  >
+                    <div className={`w-12 h-12 rounded-2xl ${card.iconBgCls} grid place-items-center text-2xl`}>
+                      {card.icon}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className={`px-2 py-0.5 rounded-full ${card.badgeCls} text-[10px] font-bold`}>
+                        {card.subject}
+                      </span>
+                      <span className="text-[10px] text-amber-700 font-semibold">通关 +10~40 分</span>
+                    </div>
+                    <h3 className="text-base font-extrabold text-slate-900">{card.title}</h3>
+                    <p className="text-xs text-slate-500 leading-relaxed">{card.desc}</p>
+                    <div className={`text-xs font-bold ${card.actionCls} pt-1`}>{card.action}</div>
+                  </button>
+                )
+              )}
+            </div>
+          </div>
+        ) : null}
+
+        {selectedGame === "math" && phase === "lobby" && (
           <div className="bg-gradient-to-br from-indigo-600 via-brand-600 to-purple-600 text-white rounded-3xl p-6 md:p-8 shadow-lg space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center gap-4">
               <div className="w-16 h-16 rounded-2xl bg-white/15 backdrop-blur grid place-items-center text-4xl shrink-0">
@@ -408,17 +772,18 @@ export default function ArcadePage() {
               >
                 ⚔️ 开始闯关（3 层 · 约 3 分钟）
               </button>
-              <Link
-                href="/"
+              <button
+                type="button"
+                onClick={() => setSelectedGame("hub")}
                 className="px-5 py-3.5 rounded-2xl bg-white/15 hover:bg-white/25 text-white text-sm font-semibold transition"
               >
-                返回学习工作台
-              </Link>
+                ← 返回大厅
+              </button>
             </div>
           </div>
         )}
 
-        {phase === "playing" && currentMonster && challenge && (
+        {selectedGame === "math" && phase === "playing" && currentMonster && challenge && (
           <div className="space-y-4">
             {/* 顶部进度与战绩栏 */}
             <div className="bg-white border border-slate-200 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
@@ -657,7 +1022,7 @@ export default function ArcadePage() {
           </div>
         )}
 
-        {phase === "victory" && monsters.length > 0 && (
+        {selectedGame === "math" && phase === "victory" && monsters.length > 0 && (
           <div className="bg-white border border-slate-200 rounded-3xl p-6 md:p-8 text-center space-y-5 shadow-md">
             <div className="text-5xl">🏆</div>
             <div>
@@ -702,14 +1067,12 @@ export default function ArcadePage() {
                       （今日已赚 {points.today_earned}/{points.today_earn_limit}）
                     </span>
                   </div>
-                  <button
-                    type="button"
-                    disabled={redeeming || points.balance < 50 || points.today_redeemed >= points.today_redeem_limit}
-                    onClick={handleRedeemQuota}
-                    className="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 disabled:opacity-50 text-slate-900 text-[11px] font-bold shrink-0"
+                  <Link
+                    href="/me"
+                    className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-semibold shrink-0"
                   >
-                    {redeeming ? "兑换中..." : "50分换+1次AI"}
-                  </button>
+                    查看积分钱包 →
+                  </Link>
                 </div>
               )}
               <div className="text-xs font-bold text-brand-600">📜 掉落战利品 · 巧算秘籍卡</div>

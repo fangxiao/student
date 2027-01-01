@@ -285,6 +285,7 @@ async def evaluate_shadowing(
         user.user_id,
         action=f"audio_{payload.mode}_eval",
         student_profile_id=profile.id,
+        access_token=user.access_token,
     )
 
     stage_label = format_student_grade_label(

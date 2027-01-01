@@ -380,6 +380,7 @@ async def generate_mock_exam(
         user.user_id,
         action="generate_exam",
         student_profile_id=profile.id,
+        access_token=user.access_token,
     )
 
     stage_label = format_student_grade_label(
@@ -643,6 +644,7 @@ async def submit_mock_exam_answers(
             user.user_id,
             action="grade_exam_submit",
             student_profile_id=profile.id,
+            access_token=user.access_token,
         )
 
     sem = asyncio.Semaphore(6)
@@ -794,6 +796,7 @@ async def grade_exam_paper(
         user.user_id,
         action="grade_exam",
         student_profile_id=profile.id,
+        access_token=user.access_token,
     )
 
     stage_label = format_student_grade_label(

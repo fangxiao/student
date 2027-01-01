@@ -1,5 +1,5 @@
-const CACHE_NAME = "zhixing-student-v1";
-const STATIC_ASSETS = ["/", "/manifest.json", "/icon.svg"];
+const CACHE_NAME = "zhixing-student-v2";
+const STATIC_ASSETS = ["/manifest.json", "/icon.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -22,7 +22,9 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  // Never intercept API calls or local development requests
   if (url.pathname.startsWith("/api/")) return;
+  if (url.hostname === "localhost" || url.hostname === "127.0.0.1") return;
 
   // Network-first for HTML pages, cache fallback when offline
   if (request.mode === "navigate") {
@@ -38,7 +40,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache-first for static assets
+  // Cache-first for static assets in production only
   if (
     url.pathname.startsWith("/_next/static/") ||
     url.pathname === "/icon.svg" ||

@@ -238,6 +238,7 @@ async def generate_study_plan(
         user.user_id,
         action="generate_plan",
         student_profile_id=profile.id,
+        access_token=user.access_token,
     )
 
     weak = await get_weak_points(user, session)

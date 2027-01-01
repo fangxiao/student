@@ -225,6 +225,7 @@ async def extract_and_save_mistake(
         user.user_id,
         action="extract_mistake",
         student_profile_id=profile.id,
+        access_token=user.access_token,
     )
 
     # 拉取同阶段同学科的候选新课标知识点

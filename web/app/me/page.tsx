@@ -10,13 +10,14 @@ import {
   claimDailyCheckin,
   getPointsBalance,
   getPointsLedger,
+  getPointsTasks,
   getTodayDashboard,
   getToken,
   logoutAccount,
-  redeemExtraQuota,
   updateMyProfile,
   type PointsBalance,
   type PointsLedgerItem,
+  type PointsTaskItem,
   type TodaySummary,
 } from "@/lib/api";
 import {
@@ -55,9 +56,10 @@ export default function MePage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [points, setPoints] = useState<PointsBalance | null>(null);
+  const [tasks, setTasks] = useState<PointsTaskItem[]>([]);
+  const [showTasks, setShowTasks] = useState(true);
   const [ledger, setLedger] = useState<PointsLedgerItem[]>([]);
   const [showLedger, setShowLedger] = useState(false);
-  const [redeeming, setRedeeming] = useState(false);
   const [checkingIn, setCheckingIn] = useState(false);
   const [pointsMsg, setPointsMsg] = useState<string | null>(null);
 
@@ -97,7 +99,23 @@ export default function MePage() {
         }
       });
     getPointsBalance().then(setPoints).catch(() => {});
+    getPointsTasks()
+      .then((res) => {
+        const list = Array.isArray(res) ? res : res.tasks || res.items || [];
+        setTasks(list);
+      })
+      .catch(() => {});
   }, [router]);
+
+  function refreshPointsAndTasks() {
+    getPointsBalance().then(setPoints).catch(() => {});
+    getPointsTasks()
+      .then((res) => {
+        const list = Array.isArray(res) ? res : res.tasks || res.items || [];
+        setTasks(list);
+      })
+      .catch(() => {});
+  }
 
   async function handleToggleLedger() {
     const next = !showLedger;
@@ -123,7 +141,7 @@ export default function MePage() {
       } else {
         setPointsMsg(`🎉 签到成功！+${res.bonus || res.daily_checkin_bonus || 100} 积分已到账。`);
       }
-      getPointsBalance().then(setPoints).catch(() => {});
+      refreshPointsAndTasks();
       if (showLedger) {
         getPointsLedger(20, true)
           .then((r) => setLedger(Array.isArray(r) ? r : r.items || []))
@@ -133,29 +151,6 @@ export default function MePage() {
       setPointsMsg(err instanceof ApiError ? err.message : "签到失败，请稍后重试");
     } finally {
       setCheckingIn(false);
-    }
-  }
-
-  async function handleRedeemQuota() {
-    if (redeeming) return;
-    setRedeeming(true);
-    setPointsMsg(null);
-    try {
-      const res = await redeemExtraQuota({ quantity: 1, source: "me_page" });
-      setSummary((prev) => (prev ? { ...prev, quota: res.quota } : prev));
-      setPointsMsg(
-        `✅ 兑换成功！今日 AI 额度 +${res.redeemed}，当前剩余 ${res.quota.remaining} 次。`
-      );
-      getPointsBalance().then(setPoints).catch(() => {});
-      if (showLedger) {
-        getPointsLedger(20, true)
-          .then((r) => setLedger(Array.isArray(r) ? r : r.items || []))
-          .catch(() => {});
-      }
-    } catch (err) {
-      setPointsMsg(err instanceof ApiError ? err.message : "兑换失败，请稍后重试");
-    } finally {
-      setRedeeming(false);
     }
   }
 
@@ -252,15 +247,6 @@ export default function MePage() {
     router.replace("/login");
   }
 
-  const quotaPct = summary?.quota
-    ? Math.min(
-        100,
-        Math.round(
-          (summary.quota.daily_ai_used / Math.max(1, summary.quota.daily_ai_limit)) * 100
-        )
-      )
-    : 0;
-
   return (
     <AppShell
       title="👤 我的与学习档案"
@@ -270,6 +256,185 @@ export default function MePage() {
       subjectDueCounts={summary?.subject_due_counts}
     >
       <div className="max-w-3xl mx-auto space-y-5">
+        {/* ⭐ 墨枢统一积分钱包（置顶展示） */}
+        <div id="earn" className="bg-white border border-slate-200 rounded-2xl p-5 md:p-6 space-y-3">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <div>
+              <h2 className="font-bold text-sm text-slate-900">⭐ 积分钱包（墨枢统一账本）</h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                全生态共用积分：新用户赠送 2,000 分，每日签到领 100 分，完成下方任务可持续赚取积分。
+              </p>
+            </div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <button
+                type="button"
+                onClick={() => setShowTasks((v) => !v)}
+                className="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold"
+              >
+                🎯 {showTasks ? "收起赚积分" : "赚积分"}
+              </button>
+              <button
+                type="button"
+                onClick={handleToggleLedger}
+                className="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-600"
+              >
+                {showLedger ? "收起流水" : "查看流水"}
+              </button>
+            </div>
+          </div>
+
+          {points ? (
+            <div className="grid grid-cols-3 gap-3">
+              <div className="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                <div className="text-[11px] text-amber-700">当前积分</div>
+                <div className="text-xl font-extrabold text-amber-900">{points.balance}</div>
+              </div>
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div className="text-[11px] text-slate-500">今日已赚</div>
+                <div className="text-xl font-extrabold text-slate-900">
+                  {points.today_earned}
+                  <span className="text-xs font-normal text-slate-400">
+                    {" "}
+                    / {points.today_earn_limit}
+                  </span>
+                </div>
+              </div>
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div className="text-[11px] text-slate-500">累计获得</div>
+                <div className="text-xl font-extrabold text-slate-900">
+                  {points.lifetime_earned ?? points.balance}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="text-xs text-slate-400">暂未获取到积分余额（请确认已登录并连接墨枢平台）。</div>
+          )}
+
+          {points && points.balance < 50 && (
+            <div className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+              积分不够啦！每日签到可领 {points.daily_checkin_bonus || 100} 分，或去{" "}
+              <a href="/arcade" className="font-bold underline">
+                奇幻算术塔
+              </a>{" "}
+              闯一局赚积分～
+            </div>
+          )}
+
+          {pointsMsg && (
+            <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 font-medium">
+              {pointsMsg}
+            </div>
+          )}
+
+          {showTasks && (
+            <div className="pt-2 border-t border-slate-100 space-y-2">
+              <div className="text-xs font-bold text-slate-700">🎯 今日赚积分任务</div>
+              {tasks.length === 0 ? (
+                <div className="text-xs text-slate-400 py-1.5">
+                  暂未加载到任务，你也可以直接去{" "}
+                  <a href="/arcade" className="text-brand-600 font-semibold underline">
+                    奇幻算术塔
+                  </a>{" "}
+                  闯关赚积分。
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {tasks.map((t) => {
+                    const isCheckin = t.event_type === "daily_checkin";
+                    const done = Boolean(t.completed) || (isCheckin && Boolean(points?.daily_checkin_claimed));
+                    const href = t.target_path || (t.event_type === "arcade_clear" ? "/arcade" : "/");
+                    return (
+                      <div
+                        key={t.event_type}
+                        className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200"
+                      >
+                        <div className="min-w-0">
+                          <div className="text-xs font-bold text-slate-900 flex items-center gap-1.5 flex-wrap">
+                            <span>{t.title}</span>
+                            <span className="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">
+                              +{t.reward} 分
+                            </span>
+                            {typeof t.daily_limit === "number" && t.daily_limit > 0 && (
+                              <span className="text-[10px] text-slate-400 font-normal">
+                                今日 {t.done_count ?? 0}/{t.daily_limit}
+                              </span>
+                            )}
+                          </div>
+                          {t.description && (
+                            <div className="text-[11px] text-slate-500 mt-0.5">{t.description}</div>
+                          )}
+                        </div>
+                        {done ? (
+                          <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-semibold shrink-0">
+                            ✓ 已完成
+                          </span>
+                        ) : isCheckin ? (
+                          <button
+                            type="button"
+                            disabled={checkingIn}
+                            onClick={handleDailyCheckin}
+                            className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-[11px] font-semibold shrink-0"
+                          >
+                            {checkingIn ? "签到中..." : "立即签到"}
+                          </button>
+                        ) : (
+                          <a
+                            href={href}
+                            className="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-semibold shrink-0"
+                          >
+                            去完成
+                          </a>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
+          {showLedger && (
+            <div className="pt-2 border-t border-slate-100 space-y-1.5 max-h-52 overflow-y-auto">
+              {ledger.length === 0 ? (
+                <div className="text-xs text-slate-400 py-2">暂无积分流水记录。</div>
+              ) : (
+                ledger.map((item, idx) => {
+                  const key = item.event_type || item.reward_type || "";
+                  const isSpend = item.direction === "redeem" || item.amount < 0;
+                  const absAmt = Math.abs(item.amount);
+                  const label =
+                    key === "arcade_clear"
+                      ? "🎮 游乐场通关奖励"
+                      : key === "welcome_bonus"
+                        ? "🎁 新用户注册礼"
+                        : key === "daily_checkin"
+                          ? "📅 每日登录签到"
+                          : key === "ai_generate_exam"
+                            ? "📝 AI 模拟组卷"
+                            : key === "ai_grade_exam" || key === "ai_grade_exam_submit"
+                              ? "📄 AI 整卷改卷"
+                              : key.startsWith("ai_essay_grade")
+                                ? "✍️ AI 作文批改"
+                                : key.startsWith("ai_")
+                                  ? "🤖 AI 学习分析"
+                                  : key || "积分变动";
+                  return (
+                    <div
+                      key={item.id || idx}
+                      className="flex items-center justify-between text-xs py-1.5 border-b border-slate-50 last:border-0"
+                    >
+                      <span className="text-slate-700">{label}</span>
+                      <span className={`font-bold ${isSpend ? "text-rose-600" : "text-emerald-600"}`}>
+                        {isSpend ? `-${absAmt}` : `+${absAmt}`}
+                      </span>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          )}
+        </div>
+
         <form
           onSubmit={handleSave}
           className="bg-white border border-slate-200 rounded-2xl p-5 md:p-6 space-y-5"
@@ -411,141 +576,15 @@ export default function MePage() {
           </div>
         </form>
 
-        {/* ⭐ 墨枢统一积分钱包与额度兑换 */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 md:p-6 space-y-3">
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <div>
-              <h2 className="font-bold text-sm text-slate-900">⭐ 积分钱包（墨枢统一账本）</h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                在「奇幻算术塔」闯关赚取积分，每 50 积分可兑换今日 +1 次额外 AI 额度。
-              </p>
-            </div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <button
-                type="button"
-                disabled={checkingIn || !points || Boolean(points.daily_checkin_claimed)}
-                onClick={handleDailyCheckin}
-                className="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 disabled:opacity-60 text-emerald-700 text-xs font-semibold"
-              >
-                {points?.daily_checkin_claimed
-                  ? "✓ 今日已签到"
-                  : checkingIn
-                    ? "签到中..."
-                    : `📅 签到 +${points?.daily_checkin_bonus || 100} 分`}
-              </button>
-              <button
-                type="button"
-                onClick={handleToggleLedger}
-                className="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-600"
-              >
-                {showLedger ? "收起流水" : "查看流水"}
-              </button>
-              <button
-                type="button"
-                disabled={
-                  redeeming ||
-                  !points ||
-                  points.balance < 50 ||
-                  points.today_redeemed >= points.today_redeem_limit
-                }
-                onClick={handleRedeemQuota}
-                className="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-50 text-slate-900 text-xs font-bold"
-              >
-                {redeeming ? "兑换中..." : "50 分兑换 +1 次 AI"}
-              </button>
-            </div>
-          </div>
-
-          {points ? (
-            <div className="grid grid-cols-3 gap-3">
-              <div className="p-3 rounded-xl bg-amber-50 border border-amber-200">
-                <div className="text-[11px] text-amber-700">当前积分</div>
-                <div className="text-xl font-extrabold text-amber-900">{points.balance}</div>
-              </div>
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[11px] text-slate-500">今日已赚</div>
-                <div className="text-xl font-extrabold text-slate-900">
-                  {points.today_earned}
-                  <span className="text-xs font-normal text-slate-400">
-                    {" "}
-                    / {points.today_earn_limit}
-                  </span>
-                </div>
-              </div>
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[11px] text-slate-500">今日已兑</div>
-                <div className="text-xl font-extrabold text-slate-900">
-                  {points.today_redeemed}
-                  <span className="text-xs font-normal text-slate-400">
-                    {" "}
-                    / {points.today_redeem_limit}
-                  </span>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="text-xs text-slate-400">暂未获取到积分余额（请确认已登录并连接墨枢平台）。</div>
-          )}
-
-          {pointsMsg && (
-            <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 font-medium">
-              {pointsMsg}
-            </div>
-          )}
-
-          {showLedger && (
-            <div className="pt-2 border-t border-slate-100 space-y-1.5 max-h-52 overflow-y-auto">
-              {ledger.length === 0 ? (
-                <div className="text-xs text-slate-400 py-2">暂无积分流水记录。</div>
-              ) : (
-                ledger.map((item, idx) => (
-                  <div
-                    key={item.id || idx}
-                    className="flex items-center justify-between text-xs py-1.5 border-b border-slate-50 last:border-0"
-                  >
-                    <span className="text-slate-700">
-                      {item.event_type === "arcade_clear"
-                        ? "🎮 奇幻算术塔通关奖励"
-                        : item.event_type === "welcome_bonus"
-                          ? "🎁 新用户注册礼"
-                          : item.event_type === "daily_checkin"
-                            ? "📅 每日登录签到"
-                            : item.reward_type === "extra_ai_quota"
-                              ? "⚡ 兑换今日 AI 额度"
-                              : item.event_type || item.reward_type || "积分变动"}
-                    </span>
-                    <span
-                      className={`font-bold ${
-                        item.amount >= 0 ? "text-emerald-600" : "text-rose-600"
-                      }`}
-                    >
-                      {item.amount >= 0 ? `+${item.amount}` : item.amount}
-                    </span>
-                  </div>
-                ))
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* 今日 AI 额度与账号操作 */}
+        {/* 账户操作 */}
         <div className="bg-white border border-slate-200 rounded-2xl p-5 md:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex-1 space-y-1.5">
-            <div className="font-bold text-sm text-slate-900">⚡ 今日 AI 额度与账户</div>
-            {summary?.quota && (
-              <>
-                <div className="text-xs text-slate-500">
-                  已用 {summary.quota.daily_ai_used} / {summary.quota.daily_ai_limit} 次（每日 0
-                  点自动刷新）
-                </div>
-                <div className="h-2 max-w-sm bg-slate-200 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-brand-600 rounded-full transition-all"
-                    style={{ width: `${quotaPct}%` }}
-                  />
-                </div>
-              </>
-            )}
+          <div className="flex-1 space-y-1">
+            <div className="font-bold text-sm text-slate-900">👤 当前账户</div>
+            <div className="text-xs text-slate-500">
+              {summary?.profile
+                ? `${summary.profile.nickname} · ${summary.profile.region || "全国通用"}`
+                : "已登录"}
+            </div>
           </div>
           <button
             type="button"

@@ -421,6 +421,7 @@ async def import_cards_from_media(
         user.user_id,
         action="import_cards_media",
         student_profile_id=profile.id,
+        access_token=user.access_token,
     )
 
     stage_label = format_student_grade_label(

@@ -15,8 +15,10 @@ import {
   ApiError,
   ensureAuthenticated,
   getCachedTodayDashboard,
+  getPointsBalance,
   getTodayDashboard,
   updatePlanTaskStatus,
+  type PointsBalance,
   type TodaySummary,
 } from "@/lib/api";
 
@@ -30,6 +32,7 @@ const ERROR_LABEL: Record<string, string> = {
 export default function TodayPage() {
   const router = useRouter();
   const [summary, setSummary] = useState<TodaySummary | null>(null);
+  const [points, setPoints] = useState<PointsBalance | null>(null);
   const [activeSubject, setActiveSubject] = useState<string>("数学");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -46,6 +49,7 @@ export default function TodayPage() {
     const resolved = fresh.active_subject || resolveActiveSubject(fresh.profile.subjects);
     setActiveSubject(resolved);
     setSummary(fresh);
+    getPointsBalance().then(setPoints).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -227,17 +231,22 @@ export default function TodayPage() {
             </div>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-2xl p-4">
-            <div className="text-xs text-slate-500">今日剩余 AI 额度</div>
-            <div className="text-2xl font-extrabold text-slate-900 mt-1">
-              {summary.quota.remaining}
-              <span className="text-sm font-medium text-slate-400">
-                {" "}
-                / {summary.quota.daily_ai_limit}
-              </span>
+          <Link
+            href="/me#earn"
+            className="bg-white border border-slate-200 hover:border-amber-400 rounded-2xl p-4 transition"
+          >
+            <div className="text-xs text-slate-500">⭐ 我的积分</div>
+            <div className="text-2xl font-extrabold text-amber-600 mt-1">
+              {points ? points.balance : "--"}
             </div>
-            <div className="text-[11px] text-emerald-600 mt-1">每日 0 点自动刷新</div>
-          </div>
+            <div className="text-[11px] text-amber-700 font-medium mt-1">
+              {points
+                ? points.daily_checkin_claimed
+                  ? `今日已赚 ${points.today_earned} 分 · 去赚更多 →`
+                  : "🎯 签到领 +100 分 / 赚积分 →"
+                : "🎯 赚积分 →"}
+            </div>
+          </Link>
         </div>
 
         {/* 双栏：当前学科到期错题 + 今日学科计划任务 */}

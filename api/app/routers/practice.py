@@ -353,6 +353,7 @@ async def create_practice_session(
         user.user_id,
         action=f"gen_variant_{payload.mode}",
         student_profile_id=profile.id,
+        access_token=user.access_token,
     )
 
     targets: list[tuple[Mistake | None, str, str, str]] = []
@@ -623,6 +624,7 @@ async def grade_practice_item(
             user.user_id,
             action="grade_subjective",
             student_profile_id=profile.id,
+            access_token=user.access_token,
         )
         is_rubric_subject = q.subject in {"历史", "地理", "政治", "生物", "语文"}
         if is_rubric_subject:

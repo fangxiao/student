@@ -369,6 +369,7 @@ async def explain_snap_question(
         user.user_id,
         action=f"snap_{payload.mode}",
         student_profile_id=profile.id,
+        access_token=user.access_token,
     )
     await session.commit()
 
