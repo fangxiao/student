@@ -1,6 +1,6 @@
 """M1 拍题与启发式流式讲题路由。"""
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -18,7 +18,7 @@ from app.core.subjects import (
     get_subject_edition,
 )
 from app.models.tables import SnapSession, StudentProfile
-from app.services.quota import check_and_consume_quota
+from app.services.quota import check_and_consume_quota, earn_task_points
 
 router = APIRouter(prefix="/snap", tags=["snap"])
 
@@ -312,6 +312,15 @@ async def save_snap_session_messages(
         row.messages_json = [m.model_dump() for m in payload.messages][-60:]
     await session.commit()
     await session.refresh(row)
+    if any(m.role == "assistant" and m.content.strip() for m in payload.messages):
+        await earn_task_points(
+            access_token=user.access_token,
+            platform_user_id=user.user_id,
+            event_type="snap_solve",
+            amount=10,
+            idempotency_key=f"snap:{row.id}:{date.today().isoformat()}",
+            meta={"session_id": row.id, "subject": row.subject, "source": "snap_explain"},
+        )
     return SnapHistoryOut(
         id=row.id,
         session_id=row.platform_session_id,

@@ -18,7 +18,7 @@ from app.core.subjects import format_student_grade_label, get_subject_edition
 from app.models.tables import MemoryCard, StudentProfile
 from app.services.ai_json import run_structured_ai_task
 from app.services.ebbinghaus import advance_mistake_review
-from app.services.quota import check_and_consume_quota
+from app.services.quota import check_and_consume_quota, earn_task_points
 
 router = APIRouter(prefix="/cards", tags=["cards"])
 
@@ -646,6 +646,15 @@ async def review_card(
 
     await session.commit()
     await session.refresh(c)
+    if passed:
+        await earn_task_points(
+            access_token=user.access_token,
+            platform_user_id=user.user_id,
+            event_type="card_review",
+            amount=10,
+            idempotency_key=f"card_review:{c.id}:{now.date().isoformat()}",
+            meta={"card_id": c.id, "subject": c.subject},
+        )
     return CardReviewOut(
         card=_to_out(c, now),
         passed=passed,

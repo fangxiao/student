@@ -171,6 +171,37 @@ async def refund_current_points_if_charged(reason: str = "ai_failed") -> bool:
     return False
 
 
+async def earn_task_points(
+    *,
+    access_token: str | None,
+    platform_user_id: str,
+    event_type: str,
+    amount: int,
+    idempotency_key: str,
+    meta: dict | None = None,
+) -> bool:
+    """上报任务完成奖励（best-effort + 幂等防重；达上限或网络异常不阻断主流程）。"""
+    if not access_token or amount <= 0:
+        return False
+    try:
+        resp = await platform_client.points_request(
+            "POST",
+            "/api/points/earn",
+            access_token,
+            end_user_id=platform_user_id,
+            json_body={
+                "event_type": event_type,
+                "amount": amount,
+                "idempotency_key": idempotency_key,
+                "meta": meta or {},
+            },
+        )
+        return resp.status_code == 200
+    except Exception as exc:
+        logger.warning("Points task earn skipped for event=%s: %s", event_type, exc)
+        return False
+
+
 async def check_and_consume_quota(
     session: AsyncSession,
     platform_user_id: str,

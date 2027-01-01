@@ -19,7 +19,7 @@ from app.services.ai_json import run_structured_ai_task
 from app.services.ebbinghaus import initial_next_review
 from app.services.kb_sync import sync_mistake_to_personal_kb
 from app.services.observability import runtime_metrics
-from app.services.quota import check_and_consume_quota
+from app.services.quota import check_and_consume_quota, earn_task_points
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/exams", tags=["exams"])
@@ -606,6 +606,14 @@ async def generate_mock_exam(
     session.add(exam)
     await session.commit()
     await session.refresh(exam)
+    await earn_task_points(
+        access_token=user.access_token,
+        platform_user_id=user.user_id,
+        event_type="snap_solve",
+        amount=10,
+        idempotency_key=f"exam_gen:{exam.id}",
+        meta={"exam_id": exam.id, "subject": exam.subject, "source": "generate_exam"},
+    )
     return _to_out(exam)
 
 
@@ -914,6 +922,14 @@ async def grade_exam_paper(
     session.add(exam)
     await session.commit()
     await session.refresh(exam)
+    await earn_task_points(
+        access_token=user.access_token,
+        platform_user_id=user.user_id,
+        event_type="snap_solve",
+        amount=10,
+        idempotency_key=f"exam_grade:{exam.id}",
+        meta={"exam_id": exam.id, "subject": exam.subject, "source": "grade_exam"},
+    )
     return _to_out(exam)
 
 
