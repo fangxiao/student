@@ -230,7 +230,7 @@ async def redeem_extra_ai_quota(
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> RedeemQuotaOut:
     """使用墨枢积分兑换今日额外 AI 额度：先原子扣分成功且非幂等重放，再增加今日额度。"""
-    cost = REDEEM_COST_PER_QUOTA * payload.quantity
+    total_cost = REDEEM_COST_PER_QUOTA * payload.quantity
     idem_key = (payload.idempotency_key or "").strip() or f"redeem:{user.user_id}:{uuid.uuid4().hex}"
 
     try:
@@ -241,7 +241,7 @@ async def redeem_extra_ai_quota(
             end_user_id=user.user_id,
             json_body={
                 "reward_type": "extra_ai_quota",
-                "cost": cost,
+                "cost": REDEEM_COST_PER_QUOTA,
                 "quantity": payload.quantity,
                 "idempotency_key": idem_key,
                 "meta": {"source": payload.source},
@@ -269,7 +269,7 @@ async def redeem_extra_ai_quota(
 
     return RedeemQuotaOut(
         redeemed=0 if is_idempotent else payload.quantity,
-        cost=0 if is_idempotent else cost,
+        cost=0 if is_idempotent else total_cost,
         idempotent=is_idempotent,
         balance=int(balance) if isinstance(balance, (int, float)) else None,
         quota=QuotaOut(

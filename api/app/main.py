@@ -36,7 +36,12 @@ from app.routers import (
     snap,
 )
 from app.services.observability import build_ops_summary, runtime_metrics
-from app.services.quota import current_points_balance, current_points_charged
+from app.services.quota import (
+    current_points_balance,
+    current_points_charge_ctx,
+    current_points_charged,
+    refund_current_points_if_charged,
+)
 from app.services.seed import seed_knowledge_nodes
 
 logger = logging.getLogger(__name__)
@@ -83,10 +88,12 @@ async def observability_middleware(request: Request, call_next):
     user_ctx_token = current_end_user_id.set("")
     pts_tok = current_points_charged.set(0)
     bal_tok = current_points_balance.set(None)
+    charge_ctx_tok = current_points_charge_ctx.set(None)
     t0 = time.monotonic()
     try:
         response = await call_next(request)
     except Exception as exc:
+        await refund_current_points_if_charged(reason=type(exc).__name__)
         elapsed_ms = int((time.monotonic() - t0) * 1000)
         runtime_metrics.record_http(
             method=request.method,
@@ -104,17 +111,21 @@ async def observability_middleware(request: Request, call_next):
         )
         raise
     else:
-        charged = current_points_charged.get()
-        bal = current_points_balance.get()
-        if charged > 0:
-            response.headers["X-Points-Charged"] = str(charged)
-            if bal is not None:
-                response.headers["X-Points-Balance"] = str(bal)
+        if response.status_code >= 500:
+            await refund_current_points_if_charged(reason=f"http_{response.status_code}")
+        else:
+            charged = current_points_charged.get()
+            bal = current_points_balance.get()
+            if charged > 0:
+                response.headers["X-Points-Charged"] = str(charged)
+                if bal is not None:
+                    response.headers["X-Points-Balance"] = str(bal)
     finally:
         current_request_id.reset(ctx_token)
         current_end_user_id.reset(user_ctx_token)
         current_points_charged.reset(pts_tok)
         current_points_balance.reset(bal_tok)
+        current_points_charge_ctx.reset(charge_ctx_tok)
 
     response.headers["X-Request-Id"] = req_id
     elapsed_ms = int((time.monotonic() - t0) * 1000)

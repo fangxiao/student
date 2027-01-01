@@ -22,6 +22,9 @@ current_points_charged: contextvars.ContextVar[int] = contextvars.ContextVar(
 current_points_balance: contextvars.ContextVar[int | None] = contextvars.ContextVar(
     "current_points_balance", default=None
 )
+current_points_charge_ctx: contextvars.ContextVar[dict | None] = contextvars.ContextVar(
+    "current_points_charge_ctx", default=None
+)
 
 # 按 AI 能力档位锚定的积分单价（与平台讨论口径一致）
 def get_points_cost_for_action(action: str) -> int:
@@ -85,6 +88,15 @@ async def _deduct_platform_points(
 
     if resp.status_code == 200:
         current_points_charged.set(cost)
+        current_points_charge_ctx.set(
+            {
+                "access_token": access_token,
+                "platform_user_id": platform_user_id,
+                "action": action,
+                "cost": cost,
+                "idem_key": idem_key,
+            }
+        )
         try:
             body = resp.json()
             if isinstance(body, dict) and isinstance(body.get("balance"), (int, float)):
@@ -122,6 +134,41 @@ async def _deduct_platform_points(
             action,
             resp.text[:200],
         )
+
+
+async def refund_current_points_if_charged(reason: str = "ai_failed") -> bool:
+    """当本次请求已扣积分但后续 AI 调用失败（异常或 5xx）时，幂等退还积分。"""
+    ctx = current_points_charge_ctx.get()
+    if not ctx:
+        return False
+    current_points_charge_ctx.set(None)
+    current_points_charged.set(0)
+    try:
+        resp = await platform_client.points_request(
+            "POST",
+            "/api/points/earn",
+            ctx["access_token"],
+            end_user_id=ctx["platform_user_id"],
+            json_body={
+                "event_type": "ai_refund",
+                "amount": ctx["cost"],
+                "idempotency_key": f"refund:{ctx['idem_key']}",
+                "meta": {"action": ctx["action"], "reason": reason},
+            },
+        )
+        if resp.status_code == 200:
+            logger.info(
+                "Refunded %d points for user=%s action=%s reason=%s",
+                ctx["cost"],
+                ctx["platform_user_id"],
+                ctx["action"],
+                reason,
+            )
+            return True
+        logger.warning("Points refund failed (%s): %s", resp.status_code, resp.text[:200])
+    except Exception as exc:
+        logger.warning("Points refund error for action=%s: %s", ctx["action"], exc)
+    return False
 
 
 async def check_and_consume_quota(
